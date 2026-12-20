@@ -1,0 +1,41 @@
+name: 自动更新书单并部署 Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'books/**'
+      - 'scripts/build_library.py'
+      - '.github/workflows/update-library.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 扫描 books/ 并生成书单
+        run: python3 scripts/build_library.py
+
+      - name: 提交更新后的 index.html 与 README.md
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html README.md
+          if git diff --cached --quiet; then
+            echo "书单无变化，跳过提交。"
+          else
+            git commit -m "chore: 自动更新书单目录"
+            git push
+          fi
