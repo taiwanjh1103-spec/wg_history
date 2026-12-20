@@ -174,18 +174,21 @@ export class EpubEngine implements ReaderEngine {
 
   private cfiForDisplayedPage(page: number, total?: number): string | undefined {
     if (!this.locationsReady || !this.book?.locations?._locations?.length) return undefined;
+    const locations = this.book.locations._locations as string[];
+    const displayedTotal = this.lastRawLocation?.start?.displayed?.total;
     const href = this.lastRawLocation?.start?.href;
     const section = href ? this.book.spine.get(href) : undefined;
     const spineIndex = section?.index;
-    const locations = this.book.locations._locations as string[];
-    const sectionLocations = typeof spineIndex === "number"
+    const isChapterScoped = typeof total === "number" && typeof displayedTotal === "number" && total === displayedTotal && page <= displayedTotal;
+    const sectionLocations = isChapterScoped && typeof spineIndex === "number"
       ? locations.filter((cfi) => {
         const match = cfi.match(/\/6\/(\d+)!/);
         return match ? (Number(match[1]) - 2) / 2 === spineIndex : false;
       })
       : [];
     const candidates = sectionLocations.length ? sectionLocations : locations;
-    const ratio = (Math.max(1, page) - 1) / Math.max(1, (total || candidates.length) - 1);
+    const denominator = Math.max(1, (isChapterScoped ? displayedTotal! : (total || candidates.length)) - 1);
+    const ratio = Math.max(0, Math.min(1, (Math.max(1, page) - 1) / denominator));
     return candidates[Math.min(candidates.length - 1, Math.max(0, Math.round(ratio * (candidates.length - 1))))];
   }
 
@@ -263,8 +266,12 @@ export class EpubEngine implements ReaderEngine {
     } else if (locator.page) {
       if (this.fixedLayout) {
         const sections = (this.book?.spine?.items || []).filter((item: any) => item.linear !== "no");
-        target = sections[locator.page - 1]?.href;
+        const idx = Math.max(0, Math.min(sections.length - 1, locator.page - 1));
+        target = sections[idx]?.href;
       } else {
+        if (!this.locationsReady || !this.book?.locations?._locations?.length) {
+          throw new Error("正在计算全书页码，请稍后再试或先用目录跳转");
+        }
         target = this.cfiForDisplayedPage(locator.page, locator.total);
       }
     }
