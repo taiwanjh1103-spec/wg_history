@@ -1,0 +1,10 @@
+{
+  "name": "史料阅览",
+  "short_name": "史料阅览",
+  "description": "简洁典雅的在线电子书与文献阅读器",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fdf6ec",
+  "theme_color": "#7b2c2c",
+  "icons": []
+}
