@@ -1,6 +1,6 @@
 // Bump this whenever the generated shell changes so an older broken worker
 // cannot keep serving stale hashed bundles during local or Pages deployment.
-const CACHE = "archive-reader-shell-v1";
+const CACHE = "archive-reader-shell-v2";
 const APP_SHELL = new URL("./", self.registration.scope).toString();
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([APP_SHELL, new URL("manifest.webmanifest", APP_SHELL).toString()])).then(() => self.skipWaiting()));

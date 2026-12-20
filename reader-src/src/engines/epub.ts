@@ -277,7 +277,26 @@ export class EpubEngine implements ReaderEngine {
     }
     if (!target || !rendition) return;
     const navigation = this.navigationVersion;
-    await rendition.display(target);
+    try {
+      await rendition.display(target);
+    } catch (error) {
+      // Fallback: match spine item by decoded filename when TOC href / CFI fails with "No Section Found"
+      const raw = String(target).split("#")[0];
+      let baseName = raw.split("/").pop() || raw;
+      try { baseName = decodeURIComponent(baseName); } catch { /* ignore */ }
+      const spineItems = (this.book?.spine?.items || []) as Array<{ href?: string }>;
+      const matched = spineItems.find((item) => {
+        if (!item.href) return false;
+        let itemBase = item.href.split("/").pop() || item.href;
+        try { itemBase = decodeURIComponent(itemBase); } catch { /* ignore */ }
+        return item.href === raw || item.href.endsWith(raw) || itemBase === baseName;
+      });
+      if (matched?.href && matched.href !== target) {
+        await rendition.display(matched.href);
+      } else {
+        throw error;
+      }
+    }
     if (this.rendition !== rendition || this.destroyed || this.navigationVersion !== navigation) return;
     if (this.fixedLayout && this.flow === "scrolled") this.emitFixedScrolledLocation();
     if (this.fixedLayout && this.flow === "scrolled") this.scheduleFixedLayoutCheck();

@@ -19,9 +19,12 @@ export class ArchiveApp {
     applyPreferences(this.preferences);
     loadFontsAsync();
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      // Always check the worker script itself for updates; otherwise an old
-      // broken worker can keep serving cached shell assets during local QA.
-      void navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((registration) => registration.update()).catch(() => undefined);
+      void navigator.serviceWorker.getRegistrations().then((regs) => {
+        for (const reg of regs) void reg.unregister();
+      }).catch(() => undefined);
+      if ("caches" in window) {
+        void caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("archive-reader-shell-")).map((k) => caches.delete(k)))).catch(() => undefined);
+      }
     }
     const legacy = new URLSearchParams(location.search);
     if (!location.hash && legacy.get("url")) {
