@@ -378,12 +378,15 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
 .reader-shell .chapter-panel .chapter-item.active b { color: var(--accent); font-weight: 600; }
 
 /* === wg_history: 非遮挡单行极简底栏 === */
+html, body, #app {
+  height: 100% !important;
+}
 .reader-shell {
   display: flex !important;
   flex-direction: column !important;
   position: relative !important;
   width: 100% !important;
-  height: 100% !important;
+  height: 100dvh !important;
   overflow: hidden !important;
   background: #f4f2ec !important;
 }
