@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>在线阅读 — 六七十年代历史研究资料库</title>
+  <style>
+    :root {
+      --bg: #fdf6ec;
+      --primary: #7b2c2c;
+      --heading: #1f1b18;
+      --border: #dfd5c6;
+      --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--heading);
+      font-family: var(--sans);
+    }
+    .topbar {
+      height: 48px;
+      padding: 0 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar a {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fffdf9;
+    }
+    .topbar a:hover { border-color: var(--primary); }
+    .topbar .title {
+      font-family: var(--serif);
+      font-size: 0.96rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+      flex: 1;
+    }
+    iframe {
+      width: 100%;
+      height: calc(100% - 48px);
+      border: 0;
+      background: var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a id="backLink" href="./index.html">← 返回书库</a>
+    <div class="title" id="bookTitle">正在加载阅读器……</div>
+    <a id="downloadLink" href="#" download>下载原档</a>
+  </header>
+  <iframe id="readerFrame" title="在线阅读器" allow="fullscreen"></iframe>
+  <script>
+    const READER_ORIGIN = "https://taiwanjh1103-spec.github.io/epubjs/";
+    const params = new URLSearchParams(location.search);
+    const fileUrl = params.get("url") || "";
+    const name = params.get("name") || "文档";
+    const id = params.get("id") || "";
+
+    document.getElementById("bookTitle").textContent = name.replace(/\.(epub|pdf|txt)$/i, "");
+    document.title = `${name} — 在线阅读`;
+    if (id) {
+      document.getElementById("backLink").href = `./book.html?id=${encodeURIComponent(id)}`;
+    }
+    if (fileUrl) {
+      const dl = document.getElementById("downloadLink");
+      dl.href = fileUrl;
+      const src = `${READER_ORIGIN}?url=${encodeURIComponent(fileUrl)}&name=${encodeURIComponent(name)}&embed=1`;
+      document.getElementById("readerFrame").src = src;
+    } else {
+      document.getElementById("bookTitle").textContent = "缺少文件参数，请从书库首页重新打开。";
+      document.getElementById("downloadLink").style.display = "none";
+    }
+  </script>
+</body>
+</html>
