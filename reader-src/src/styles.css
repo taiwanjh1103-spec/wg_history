@@ -240,10 +240,11 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
 .reader-shell .page-zone { display: grid; width: 52px; height: 64px; padding: 0; position: absolute; inset-block: auto; top: 50%; z-index: 6; place-items: center; pointer-events: auto; background: transparent !important; border: 0; transform: translateY(-50%); }
 .reader-shell .page-zone-prev { left: 14px; right: auto; }
 .reader-shell .page-zone-next { right: 14px; left: auto; }
-.reader-shell .page-zone span { display: grid; width: 40px; height: 54px; place-items: center; color: var(--ink); opacity: 0; background: rgba(255,253,249,.9); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgba(46,41,37,.1); backdrop-filter: blur(8px); font-size: 34px; line-height: 1; transition: opacity .18s ease, color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
-.reader-shell.nav-flash .page-zone:not(:disabled) span { opacity: .68; }
-.reader-shell .page-zone:not(:disabled):hover span,
-.reader-shell .page-zone:not(:disabled):focus-visible span { opacity: 1; color: var(--accent); background: #fffdf9; border-color: var(--accent); transform: scale(1.05); }
+.reader-shell .page-zone span { display: grid; width: 40px; height: 54px; place-items: center; color: var(--ink); opacity: 0; background: rgba(255,253,249,.9); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px rgba(46,41,37,.1); backdrop-filter: blur(8px); font-size: 34px; line-height: 1; transition: opacity .14s ease, color .14s ease, background .14s ease, border-color .14s ease, transform .14s ease; }
+.reader-shell.nav-flash .page-zone:not(:disabled) span { opacity: .62; }
+@media (hover: hover) and (pointer: fine) {
+  .reader-shell .page-zone:not(:disabled):hover span { opacity: 1; color: var(--accent); background: #fffdf9; border-color: var(--accent); transform: scale(1.05); }
+}
 .reader-shell .page-zone:disabled span { opacity: 0 !important; }
 
 @media (max-width: 900px) {
@@ -261,7 +262,7 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
   .reader-back-fab { top: max(10px, env(safe-area-inset-top)); left: 10px; }
   .reader-page-fab { min-width: 82px; height: 42px; padding-inline: 10px; }
   .reader-shell .page-zone span { width: 30px; height: 44px; opacity: 0; }
-  .reader-shell.nav-flash .page-zone:not(:disabled) span { opacity: .55; }
+  .reader-shell.nav-flash .page-zone:not(:disabled) span { opacity: .48; }
 }
 
 /* Popover menus: they float above the controls and never participate in the reading layout. */

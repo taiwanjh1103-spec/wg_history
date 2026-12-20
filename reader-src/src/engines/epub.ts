@@ -665,27 +665,50 @@ export class EpubEngine implements ReaderEngine {
     if (doc.body.dataset.archiveInteractionBound !== "1") {
       doc.body.dataset.archiveInteractionBound = "1";
       const notifyInteraction = () => this.host?.onInteraction?.();
-      let swipeStartX = 0;
-      let swipeStartY = 0;
-      let swipeActive = false;
-      doc.addEventListener("pointerdown", (event: PointerEvent) => {
-        swipeStartX = event.clientX;
-        swipeStartY = event.clientY;
-        swipeActive = true;
-      }, { passive: true });
-      doc.addEventListener("pointerup", (event: PointerEvent) => {
-        if (!swipeActive) return;
-        swipeActive = false;
+      let lastSwipeAt = 0;
+      const trySwipeTurn = (dx: number, dy: number) => {
         if (this.flow !== "paginated") return;
+        const now = Date.now();
+        if (now - lastSwipeAt < 280) return;
         const selected = doc.getSelection?.()?.toString().trim() || "";
         if (selected) return;
-        const dx = event.clientX - swipeStartX;
-        const dy = event.clientY - swipeStartY;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          lastSwipeAt = now;
+          this.host?.onInteraction?.();
           void (dx < 0 ? this.next() : this.prev());
         }
+      };
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchActive = false;
+      doc.addEventListener("touchstart", (event: TouchEvent) => {
+        if (event.touches.length !== 1) { touchActive = false; return; }
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+        touchActive = true;
       }, { passive: true });
-      doc.addEventListener("pointercancel", () => { swipeActive = false; }, { passive: true });
+      doc.addEventListener("touchend", (event: TouchEvent) => {
+        if (!touchActive || event.changedTouches.length === 0) return;
+        touchActive = false;
+        const touch = event.changedTouches[0];
+        trySwipeTurn(touch.clientX - touchStartX, touch.clientY - touchStartY);
+      }, { passive: true });
+      doc.addEventListener("touchcancel", () => { touchActive = false; }, { passive: true });
+      let pointerStartX = 0;
+      let pointerStartY = 0;
+      let pointerActive = false;
+      doc.addEventListener("pointerdown", (event: PointerEvent) => {
+        if (event.pointerType === "touch") return;
+        pointerStartX = event.clientX;
+        pointerStartY = event.clientY;
+        pointerActive = true;
+      }, { passive: true });
+      doc.addEventListener("pointerup", (event: PointerEvent) => {
+        if (event.pointerType === "touch" || !pointerActive) return;
+        pointerActive = false;
+        trySwipeTurn(event.clientX - pointerStartX, event.clientY - pointerStartY);
+      }, { passive: true });
+      doc.addEventListener("pointercancel", () => { pointerActive = false; }, { passive: true });
       // Pointer events cover real mouse/touch input. Keep a click listener as
       // well because some embedded-document implementations synthesize click
       // without exposing the pointerdown event to the parent document.
@@ -700,7 +723,8 @@ export class EpubEngine implements ReaderEngine {
       doc.head.append(style);
     }
     const palette = this.theme === "original" ? undefined : PALETTES[this.theme];
-    const fontCss = `body, p, div, span, li, td, th, blockquote { font-family: ${getFontCss(this.fontFamily)} !important; }`;
+    const touchCss = this.flow === "paginated" ? "html, body { touch-action: pan-y !important; }" : "";
+    const fontCss = `${touchCss} body, p, div, span, li, td, th, blockquote { font-family: ${getFontCss(this.fontFamily)} !important; }`;
     const themeCss = palette ? `
       ${fontCss}
       html, body { background: ${palette.background} !important; color: ${palette.color} !important; }

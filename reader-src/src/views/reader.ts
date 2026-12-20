@@ -134,8 +134,8 @@ export class ReaderView {
   }
 
   private bindControls(): void {
-    const prev = () => { this.flashPageZones(); void this.engine?.prev(); };
-    const next = () => { this.flashPageZones(); void this.engine?.next(); };
+    const prev = (event?: Event) => { (event?.currentTarget as HTMLElement | null)?.blur?.(); this.flashPageZones(); void this.engine?.prev(); };
+    const next = (event?: Event) => { (event?.currentTarget as HTMLElement | null)?.blur?.(); this.flashPageZones(); void this.engine?.next(); };
     this.root.querySelector("#page-zone-prev")?.addEventListener("click", prev);
     this.root.querySelector("#page-zone-next")?.addEventListener("click", next);
     this.root.querySelector("#chapter-button")?.addEventListener("click", () => this.toggleDrawer("chapter-panel"));
@@ -200,7 +200,7 @@ export class ReaderView {
     this.navFlashTimer = window.setTimeout(() => {
       this.navFlashTimer = undefined;
       shell.classList.remove("nav-flash");
-    }, 700);
+    }, 300);
   }
 
   private openImagePreview(_image: { src: string; name?: string }): void {}
