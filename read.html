@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>在线阅读 — 六七十年代历史研究资料库</title>
+  <title>在线阅读</title>
   <style>
     :root {
       --bg: #fdf6ec;
@@ -15,58 +15,32 @@
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--heading);
-      font-family: var(--sans);
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--heading); font-family: var(--sans);
     }
     .topbar {
-      height: 48px;
-      padding: 0 16px;
-      background: var(--bg);
+      height: 46px; padding: 0 16px; background: var(--bg);
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .topbar a {
-      color: var(--primary);
-      text-decoration: none;
-      font-size: 0.88rem;
-      white-space: nowrap;
-      padding: 5px 10px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: #fffdf9;
+      color: var(--primary); text-decoration: none; font-size: 0.86rem;
+      white-space: nowrap; padding: 4px 10px;
+      border: 1px solid var(--border); border-radius: 4px; background: #fffdf9;
     }
-    .topbar a:hover { border-color: var(--primary); }
     .topbar .title {
-      font-family: var(--serif);
-      font-size: 0.96rem;
-      font-weight: 700;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      text-align: center;
-      flex: 1;
+      font-family: var(--serif); font-size: 0.95rem; font-weight: 700;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      text-align: center; flex: 1;
     }
-    iframe {
-      width: 100%;
-      height: calc(100% - 48px);
-      border: 0;
-      background: var(--bg);
-    }
+    iframe { width: 100%; height: calc(100% - 46px); border: 0; background: var(--bg); }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a id="backLink" href="./index.html">← 返回书库</a>
-    <div class="title" id="bookTitle">正在加载阅读器……</div>
-    <a id="downloadLink" href="#" download>下载原档</a>
+    <a id="backLink" href="./index.html">← 返回</a>
+    <div class="title" id="bookTitle">加载中……</div>
+    <a id="downloadLink" href="#" download>下载</a>
   </header>
   <iframe id="readerFrame" title="在线阅读器" allow="fullscreen"></iframe>
   <script>
@@ -75,19 +49,15 @@
     const fileUrl = params.get("url") || "";
     const name = params.get("name") || "文档";
     const id = params.get("id") || "";
-
     document.getElementById("bookTitle").textContent = name.replace(/\.(epub|pdf|txt)$/i, "");
-    document.title = `${name} — 在线阅读`;
-    if (id) {
-      document.getElementById("backLink").href = `./book.html?id=${encodeURIComponent(id)}`;
-    }
+    document.title = name;
+    if (id) document.getElementById("backLink").href = `./book.html?id=${encodeURIComponent(id)}`;
     if (fileUrl) {
-      const dl = document.getElementById("downloadLink");
-      dl.href = fileUrl;
-      const src = `${READER_ORIGIN}?url=${encodeURIComponent(fileUrl)}&name=${encodeURIComponent(name)}&embed=1`;
-      document.getElementById("readerFrame").src = src;
+      document.getElementById("downloadLink").href = fileUrl;
+      document.getElementById("readerFrame").src =
+        `${READER_ORIGIN}?url=${encodeURIComponent(fileUrl)}&name=${encodeURIComponent(name)}&embed=1`;
     } else {
-      document.getElementById("bookTitle").textContent = "缺少文件参数，请从书库首页重新打开。";
+      document.getElementById("bookTitle").textContent = "缺少文件参数";
       document.getElementById("downloadLink").style.display = "none";
     }
   </script>

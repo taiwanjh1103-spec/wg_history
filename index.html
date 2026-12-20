@@ -10,55 +10,25 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="./index.html">六七十年代历史研究资料库</a>
-      <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="展开菜单">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
-      </button>
-      <nav class="nav-links" id="navLinks">
-        <a href="./index.html" class="active">书库首页</a>
-        <a href="./categories.html">分类浏览</a>
-        <a href="./about.html">关于与纠错</a>
+      <nav class="nav-links">
+        <a href="./index.html" class="active">目录</a>
+        <a href="./about.html">关于</a>
       </nav>
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <input type="search" id="searchInput" placeholder="搜索书名或作者……" />
-      </div>
+      <input type="search" class="search-input" id="searchInput" placeholder="搜索书名或作者" />
     </div>
   </header>
   <main class="container">
-    <section class="hero">
-      <h1>馆藏目录</h1>
-      <p>本仓库陆续整理发布二十世纪六七十年代相关历史研究资料。现阶段主要工作，是将散落民间的当事人回忆录自 PDF 档案悉心校订、重排为便于阅读、检索与流传的 EPUB 电子书，免使前辈亲历者留下的宝贵历史经验与一手记录随时间散佚。</p>
-      <div class="stats-row">
-        <span>馆藏总数：<strong id="statTotal">0</strong> 册</span>
-        <span>分布：<strong id="statBreakdown">—</strong></span>
-        <span>最后更新：<strong id="statUpdated">—</strong></span>
-      </div>
-    </section>
-
     <div class="toolbar">
       <div class="filter-pills" role="group" aria-label="按格式筛选">
         <button type="button" class="pill active" data-fmt="ALL">全部</button>
         <button type="button" class="pill" data-fmt="EPUB">EPUB</button>
         <button type="button" class="pill" data-fmt="PDF">PDF</button>
         <button type="button" class="pill" data-fmt="TXT">TXT</button>
-        <select id="catSelect" aria-label="按分类筛选"><option value="ALL">全部分类</option></select>
       </div>
-      <div class="result-info" id="resultInfo"></div>
+      <span class="result-count" id="resultCount"></span>
     </div>
-
-    <section class="book-grid" id="bookGrid"></section>
+    <ul class="book-list" id="bookList"></ul>
   </main>
-  <footer class="site-footer">
-    <div class="container">
-      六七十年代历史研究资料库 ·
-      <a href="https://github.com/taiwanjh1103-spec/wg_history" target="_blank" rel="noopener">GitHub 仓库</a> ·
-      <a href="https://github.com/taiwanjh1103-spec/wg_history/issues" target="_blank" rel="noopener">校勘纠错</a>
-    </div>
-  </footer>
   <script src="./js/app.js"></script>
 </body>
 </html>
