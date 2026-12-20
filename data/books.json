@@ -2,6 +2,18 @@
   "updated_at": "2026-12-20 20:01",
   "books": [
     {
+      "id": "2d95933c5f",
+      "title": "十年非梦——黄金海回忆录",
+      "author": "黄金海",
+      "format": "EPUB",
+      "size": "6.1 MB",
+      "filename": "Shi Nian Fei Meng ----Huang Jin - Huang Jin Hai.epub",
+      "description": "",
+      "cover_url": "./data/covers/2d95933c5f.jpeg",
+      "download_url": "books/Shi%20Nian%20Fei%20Meng%20----Huang%20Jin%20-%20Huang%20Jin%20Hai.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Shi%20Nian%20Fei%20Meng%20----Huang%20Jin%20-%20Huang%20Jin%20Hai.epub"
+    },
+    {
       "id": "4581502ed5",
       "title": "回顾与展望——一棵“四人帮好苗子”的自述",
       "author": "董学诚",
