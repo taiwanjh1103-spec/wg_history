@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 扫描 books/ 下的 .epub / .pdf / .txt，
+从现有 README.md 表格读取并保留用户手动填写/修改的「书名」「作者」「地区」，
 自动提取 EPUB 内嵌封面 / PDF 第一页缩略图到 data/covers/，
 生成 data/books.json 与 README.md。
 """
@@ -22,9 +23,10 @@ REPO_URL = f"https://github.com/{GITHUB_USER}/{REPO_NAME}"
 BOOKS_DIR = Path("books")
 DATA_FILE = Path("data/books.json")
 COVERS_DIR = Path("data/covers")
+README_FILE = Path("README.md")
 SUPPORTED_EXTS = {".epub", ".pdf", ".txt"}
 COVER_EXTS = (".jpg", ".jpeg", ".png", ".webp")
-SITE_TITLE = "六七十年代历史研究资料库"
+SITE_TITLE = "六七十年代历史资料"
 
 
 def human_size(num_bytes: int) -> str:
@@ -46,6 +48,63 @@ def resolve_zip_path(base_opf: str, href: str) -> str:
     if base_dir in ("", "."):
         return href.lstrip("/")
     return Path(base_dir, href).as_posix()
+
+
+def parse_regions(raw: str):
+    cleaned = (raw or "").strip()
+    if not cleaned or cleaned in ("—", "-"):
+        return []
+    return [r.strip() for r in re.split(r"[、,，/]+", cleaned) if r.strip() and r.strip() not in ("—", "-")]
+
+
+def load_readme_overrides(readme_path: Path):
+    """
+    读取现有 README.md 表格中用户手动维护的 书名 / 作者 / 地区。
+    返回字典：{book_id: {"title": ..., "author": ..., "region": ...}}
+    """
+    overrides = {}
+    if not readme_path.is_file():
+        return overrides
+
+    text = readme_path.read_text(encoding="utf-8")
+    has_region_col = None
+
+    for line in text.splitlines():
+        line_stripped = line.strip()
+        if not (line_stripped.startswith("|") and line_stripped.endswith("|")):
+            continue
+        cells = [c.strip() for c in line_stripped.strip("|").split("|")]
+        if len(cells) < 5:
+            continue
+        # 识别表头
+        if cells[0] == "书名":
+            has_region_col = "地区" in cells
+            continue
+        # 跳过分隔行
+        if all(re.fullmatch(r":?-+:?", c) for c in cells):
+            continue
+
+        # 从操作列里的 id=... 或 下载链接提取标识
+        action_col = cells[-1]
+        id_match = re.search(r"[?&]id=([0-9a-fA-F]{6,})", action_col)
+        book_id = id_match.group(1) if id_match else ""
+        if not book_id:
+            continue
+
+        if has_region_col and len(cells) >= 6:
+            title_val, author_val, region_val = cells[0], cells[1], cells[2]
+        else:
+            title_val, author_val, region_val = cells[0], cells[1], ""
+
+        if region_val in ("—", "-"):
+            region_val = ""
+
+        overrides[book_id] = {
+            "title": title_val,
+            "author": author_val,
+            "region": region_val,
+        }
+    return overrides
 
 
 def extract_epub_meta_and_cover(epub_path: Path, book_id: str):
@@ -74,7 +133,6 @@ def extract_epub_meta_and_cover(epub_path: Path, book_id: str):
             author = a.text.strip() if (a is not None and a.text) else None
             desc = strip_html(d.text) if (d is not None and d.text) else None
 
-            # 查找封面 item：优先 EPUB3 properties="cover-image"，其次 EPUB2 <meta name="cover">
             manifest = {}
             cover_href = None
             for item in opf.findall(".//{*}manifest/{*}item"):
@@ -153,12 +211,11 @@ def find_sidecar_cover(path: Path) -> str:
     return ""
 
 
-def scan_books():
+def scan_books(overrides):
     books = []
     if not BOOKS_DIR.exists():
         return books
 
-    # 清理旧的封面缓存，避免残留
     COVERS_DIR.mkdir(parents=True, exist_ok=True)
     active_ids = set()
 
@@ -185,6 +242,20 @@ def scan_books():
         fn_title, fn_author = parse_filename_meta(path.stem)
         title = title or fn_title
         author = author or fn_author or "—"
+        region = ""
+
+        # 优先保留用户在 README.md 表格里手动填写或修改的 书名 / 作者 / 地区
+        ov = overrides.get(book_id)
+        if ov:
+            if ov.get("title"):
+                title = ov["title"]
+            if ov.get("author") and ov["author"] != "—":
+                author = ov["author"]
+            region = ov.get("region", "")
+
+        regions = parse_regions(region)
+        region_str = "、".join(regions)
+
         encoded_rel = urllib.parse.quote(rel_path, safe="/")
         file_url = SITE_BASE + encoded_rel
 
@@ -192,6 +263,8 @@ def scan_books():
             "id": book_id,
             "title": title,
             "author": author,
+            "region": region_str,
+            "regions": regions,
             "format": ext[1:].upper(),
             "size": human_size(path.stat().st_size),
             "filename": path.name,
@@ -201,7 +274,6 @@ def scan_books():
             "file_url": file_url,
         })
 
-    # 删除已不存在书目的旧封面
     for old_cov in COVERS_DIR.iterdir():
         if old_cov.is_file() and old_cov.stem not in active_ids:
             old_cov.unlink(missing_ok=True)
@@ -220,13 +292,14 @@ def generate_readme(books, updated_str):
     if not books:
         lines.append("> 暂无文件。")
     else:
-        lines.append("| 书名 | 作者 | 格式 | 大小 | 操作 |")
-        lines.append("| --- | --- | --- | --- | --- |")
+        lines.append("| 书名 | 作者 | 地区 | 格式 | 大小 | 操作 |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
         for b in books:
             t = b["title"].replace("|", "｜")
             a = b["author"].replace("|", "｜")
+            r = (b.get("region") or "—").replace("|", "｜")
             read_url = f"{SITE_BASE}read.html?url={urllib.parse.quote(b['file_url'], safe='')}&name={urllib.parse.quote(b['filename'], safe='')}&id={b['id']}"
-            lines.append(f"| {t} | {a} | {b['format']} | {b['size']} | [在线阅读]({read_url}) ｜ [下载]({b['download_url']}) |")
+            lines.append(f"| {t} | {a} | {r} | {b['format']} | {b['size']} | [在线阅读]({read_url}) ｜ [下载]({b['download_url']}) |")
     lines.extend(["", f"*更新于 {updated_str}（UTC+8）*", ""])
     return "\n".join(lines)
 
@@ -234,13 +307,14 @@ def generate_readme(books, updated_str):
 def main():
     tz = timezone(timedelta(hours=8))
     updated_str = datetime.now(tz).strftime("%Y-%m-%d %H:%M")
-    books = scan_books()
+    overrides = load_readme_overrides(README_FILE)
+    books = scan_books(overrides)
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     DATA_FILE.write_text(
         json.dumps({"updated_at": updated_str, "books": books}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    Path("README.md").write_text(generate_readme(books, updated_str), encoding="utf-8")
+    README_FILE.write_text(generate_readme(books, updated_str), encoding="utf-8")
     print(f"Updated data/books.json, covers, and README.md with {len(books)} book(s).")
 
 

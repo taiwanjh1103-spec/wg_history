@@ -1,10 +1,14 @@
 {
-  "updated_at": "2026-12-20 21:13",
+  "updated_at": "2026-12-20 20:51",
   "books": [
     {
       "id": "2d95933c5f",
       "title": "十年非梦——黄金海回忆录",
       "author": "黄金海",
+      "region": "上海",
+      "regions": [
+        "上海"
+      ],
       "format": "EPUB",
       "size": "6.1 MB",
       "filename": "Shi Nian Fei Meng ----Huang Jin - Huang Jin Hai.epub",
@@ -17,6 +21,10 @@
       "id": "4581502ed5",
       "title": "回顾与展望——一棵“四人帮好苗子”的自述",
       "author": "董学诚",
+      "region": "山东",
+      "regions": [
+        "山东"
+      ],
       "format": "EPUB",
       "size": "1.4 MB",
       "filename": "Hui Gu Yu Zhan Wang ----Yi Ke _ - Dong Xue Cheng.epub",
@@ -29,6 +37,10 @@
       "id": "386d4fc5b9",
       "title": "革命造反年代：上海文革運動史稿",
       "author": "李逊",
+      "region": "上海",
+      "regions": [
+        "上海"
+      ],
       "format": "EPUB",
       "size": "6.2 MB",
       "filename": "Ge Ming Zao Fan Nian Dai _Shang - Li Xun.epub",

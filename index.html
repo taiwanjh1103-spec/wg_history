@@ -3,28 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>六七十年代历史研究资料库</title>
+  <title>六七十年代历史资料</title>
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body data-page="index">
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./index.html">六七十年代历史研究资料库</a>
+      <a class="brand" href="./index.html">六七十年代历史资料</a>
       <nav class="nav-links">
         <a href="./index.html" class="active">目录</a>
         <a href="./about.html">关于</a>
+        <a href="https://github.com/taiwanjh1103-spec/wg_history/issues" target="_blank" rel="noopener">反馈</a>
       </nav>
-      <input type="search" class="search-input" id="searchInput" placeholder="搜索书名或作者" />
+      <input type="search" class="search-input" id="searchInput" placeholder="搜索书名、作者或地区" />
     </div>
   </header>
   <main class="container">
-    <div class="toolbar">
-      <div class="filter-pills" role="group" aria-label="按格式筛选">
-        <button type="button" class="pill active" data-fmt="ALL">全部</button>
-        <button type="button" class="pill" data-fmt="EPUB">EPUB</button>
-        <button type="button" class="pill" data-fmt="PDF">PDF</button>
-        <button type="button" class="pill" data-fmt="TXT">TXT</button>
+    <section class="filter-panel" aria-label="分类筛选">
+      <div class="filter-row">
+        <span class="filter-label">地区</span>
+        <div class="filter-pills" id="regionPills" role="group" aria-label="按地区筛选"></div>
       </div>
+      <div class="filter-row">
+        <span class="filter-label">作者</span>
+        <div class="filter-pills" id="authorPills" role="group" aria-label="按作者筛选"></div>
+      </div>
+    </section>
+    <div class="list-meta">
       <span class="result-count" id="resultCount"></span>
     </div>
     <ul class="book-list" id="bookList"></ul>

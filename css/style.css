@@ -1,4 +1,4 @@
-/* 六七十年代历史研究资料库 — 极简目录样式 */
+/* 六七十年代历史资料 — 极简目录样式 */
 :root {
   --bg: #fdf6ec;
   --surface: #fffdf9;
@@ -80,7 +80,7 @@ a:hover { text-decoration: underline; }
 }
 
 .search-input {
-  width: 210px;
+  width: 220px;
   padding: 6px 11px;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -93,35 +93,75 @@ a:hover { text-decoration: underline; }
   border-color: var(--primary);
 }
 
-/* 极简工具栏 */
-.toolbar {
+/* 首页：摊开全部地区与作者的分类检索面板 */
+.filter-panel {
+  margin-top: 22px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 12px;
-  padding: 22px 0 14px;
-  border-bottom: 1px solid var(--border);
+}
+
+.filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.filter-label {
+  flex: 0 0 42px;
+  padding-top: 5px;
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.04em;
 }
 
 .filter-pills {
   display: flex;
-  gap: 6px;
+  gap: 7px;
   flex-wrap: wrap;
+  flex: 1;
 }
 
 .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 4px 12px;
   border: 1px solid var(--border);
   border-radius: 4px;
-  background: var(--surface);
+  background: var(--bg);
   color: var(--text);
   font-size: 0.84rem;
+  font-family: inherit;
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+.pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 .pill.active {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
+}
+.pill-count {
+  font-size: 0.76rem;
+  opacity: 0.72;
+}
+
+.list-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 2px 10px;
+  border-bottom: 1px solid var(--border);
 }
 
 .result-count {
@@ -145,8 +185,16 @@ a:hover { text-decoration: underline; }
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.book-row-main {
+  display: flex;
+  align-items: baseline;
   gap: 12px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .book-row-title {
@@ -162,6 +210,13 @@ a:hover { text-decoration: underline; }
   font-size: 0.9rem;
   color: var(--muted);
   white-space: nowrap;
+}
+
+.book-row-meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 .book-row-desc {
@@ -254,7 +309,7 @@ a:hover { text-decoration: underline; }
   width: 100%;
   max-width: 520px;
   border-collapse: collapse;
-  margin: 12px 0 20px;
+  margin: 12px 0 22px;
   font-size: 0.92rem;
 }
 
@@ -271,6 +326,14 @@ a:hover { text-decoration: underline; }
   font-weight: 500;
 }
 
+.region-link {
+  color: var(--primary);
+}
+.region-sep {
+  color: var(--muted);
+  margin: 0 2px;
+}
+
 .detail-desc {
   margin: 0 0 22px;
   font-size: 0.94rem;
@@ -278,19 +341,69 @@ a:hover { text-decoration: underline; }
   color: var(--text);
 }
 
+/* 详情页多格式阅读/下载选项 */
+.format-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 20px;
+  max-width: 520px;
+}
+
+.format-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  flex-wrap: wrap;
+}
+
+.format-card-info {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.format-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  color: #fff;
+  background: var(--tag-txt);
+}
+.format-badge.fmt-epub { background: var(--tag-epub); }
+.format-badge.fmt-pdf { background: var(--tag-pdf); }
+
+.format-size {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.format-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .detail-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 9px 20px;
+  padding: 7px 16px;
   border-radius: 4px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
@@ -311,6 +424,15 @@ a:hover { text-decoration: underline; }
 }
 .btn-outline:hover {
   border-color: var(--primary);
+  color: var(--primary);
+}
+
+.feedback-link {
+  font-size: 0.88rem;
+  color: var(--muted);
+  padding: 6px 4px;
+}
+.feedback-link:hover {
   color: var(--primary);
 }
 
@@ -337,6 +459,10 @@ a:hover { text-decoration: underline; }
 @media (max-width: 680px) {
   .header-inner { flex-wrap: wrap; gap: 10px; }
   .search-input { width: 100%; }
+  .filter-row { flex-direction: column; gap: 6px; }
+  .filter-label { flex: none; padding-top: 0; }
   .detail-layout { grid-template-columns: 1fr; gap: 22px; }
   .detail-cover { max-width: 220px; }
+  .format-card { flex-direction: column; align-items: stretch; }
+  .format-actions { justify-content: flex-start; }
 }
