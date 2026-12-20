@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>六七十年代历史研究资料库</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #fffdf8;
+      --text: #22201c;
+      --muted: #665f55;
+      --border: #ddd5c7;
+      --accent: #8c2d19;
+      --accent-hover: #6e2212;
+      --tag-epub: #1f5c3e;
+      --tag-pdf: #8c2d19;
+      --tag-txt: #3a5175;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Serif SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+    }
+    header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+    .intro {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .meta-bar a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    input[type="search"], select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    input[type="search"] { flex: 1 1 240px; }
+    .fmt-group {
+      display: flex;
+      gap: 6px;
+    }
+    .fmt-btn {
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .fmt-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .count {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title {
+      margin: 0 0 6px;
+      font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .card-meta {
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .badge-EPUB { background: var(--tag-epub); }
+    .badge-PDF { background: var(--tag-pdf); }
+    .badge-TXT { background: var(--tag-txt); }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .btn {
+      flex: 1;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: background 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: transparent;
+    }
+    .btn-ghost:hover { background: #efeae0; }
+    .empty {
+      grid-column: 1 / -1;
+      padding: 36px 20px;
+      text-align: center;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>六七十年代历史研究资料库</h1>
+      <p class="intro">本仓库陆续整理发布二十世纪六七十年代相关历史研究资料。当前主要工作，是将散落民间的当事人回忆录自 PDF 档案悉心校订、重排为便于阅读、检索与流传的 EPUB 电子书，免使前辈亲历者留下的宝贵历史经验与一手记录随时间散佚。</p>
+      <div class="meta-bar">
+        <span>馆藏总数：<strong>0</strong> 册</span>
+        <span>·</span>
+        <span>最后更新：2026-12-20 18:52（UTC+8）</span>
+        <span>·</span>
+        <a href="https://github.com/taiwanjh1103-spec/wg_history/issues" target="_blank" rel="noopener">纠错与反馈</a>
+        <span>·</span>
+        <a href="https://github.com/taiwanjh1103-spec/wg_history" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input type="search" id="searchInput" placeholder="搜索书名或作者……" />
+      
+      <div class="fmt-group" role="group" aria-label="按格式筛选">
+        <button type="button" class="fmt-btn active" data-fmt="ALL">全部</button>
+        <button type="button" class="fmt-btn" data-fmt="EPUB">EPUB</button>
+        <button type="button" class="fmt-btn" data-fmt="PDF">PDF</button>
+        <button type="button" class="fmt-btn" data-fmt="TXT">TXT</button>
+      </div>
+    </div>
+
+    <p class="count" id="resultCount"></p>
+    <main class="grid" id="bookGrid"></main>
+
+    <footer>
+      在线阅读由开源项目 jiang068/epubjs（基于 EPUB.js / PDF.js）提供支持；如遇大文件无法预览，请点击“下载原档”。
+    </footer>
+  </div>
+
+  <script>
+    const BOOKS = [];
+    let currentFmt = "ALL";
+
+    const searchInput = document.getElementById("searchInput");
+    const catFilter = document.getElementById("catFilter");
+    const bookGrid = document.getElementById("bookGrid");
+    const resultCount = document.getElementById("resultCount");
+    const fmtBtns = document.querySelectorAll(".fmt-btn");
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function render() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const cat = catFilter ? catFilter.value : "ALL";
+      const filtered = BOOKS.filter(b => {
+        if (currentFmt !== "ALL" && b.format !== currentFmt) return false;
+        if (cat !== "ALL" && b.category !== cat) return false;
+        if (q && !(`${b.title} ${b.author} ${b.filename}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      resultCount.textContent = filtered.length === BOOKS.length
+        ? `当前显示全部 ${filtered.length} 册`
+        : `筛选出 ${filtered.length} / ${BOOKS.length} 册`;
+
+      if (filtered.length === 0) {
+        bookGrid.innerHTML = `<div class="empty">${BOOKS.length === 0 ? "暂无书目。将 .epub / .pdf / .txt 放入 books/ 文件夹后推送即可自动上线。" : "没有找到符合条件的书目，请尝试更换关键词或筛选条件。"}</div>`;
+        return;
+      }
+
+      bookGrid.innerHTML = filtered.map(b => `
+        <article class="card">
+          <div>
+            <h2 class="card-title">${escapeHtml(b.title)}</h2>
+            <div class="card-meta">
+              <span class="badge badge-${escapeHtml(b.format)}">${escapeHtml(b.format)}</span>
+              <span>作者：${escapeHtml(b.author)}</span>
+              <span>· ${escapeHtml(b.size)}</span>
+              ${b.category !== "默认分类" ? `<span>· ${escapeHtml(b.category)}</span>` : ""}
+            </div>
+          </div>
+          <div class="actions">
+            <a class="btn btn-primary" href="${escapeHtml(b.reader_url)}" target="_blank" rel="noopener">在线阅读</a>
+            <a class="btn btn-ghost" href="${escapeHtml(b.download_url)}" download>下载原档</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    searchInput.addEventListener("input", render);
+    if (catFilter) catFilter.addEventListener("change", render);
+    fmtBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        fmtBtns.forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        currentFmt = btn.dataset.fmt;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
