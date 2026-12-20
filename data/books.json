@@ -1,1 +1,41 @@
-{"updated_at": "", "books": []}
+{
+  "updated_at": "2026-12-20 19:56",
+  "books": [
+    {
+      "id": "2d95933c5f",
+      "title": "Shi Nian Fei Meng ----Huang Jin - Huang Jin Hai",
+      "author": "—",
+      "format": "EPUB",
+      "size": "2 B",
+      "filename": "Shi Nian Fei Meng ----Huang Jin - Huang Jin Hai.epub",
+      "description": "",
+      "cover_url": "",
+      "download_url": "books/Shi%20Nian%20Fei%20Meng%20----Huang%20Jin%20-%20Huang%20Jin%20Hai.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Shi%20Nian%20Fei%20Meng%20----Huang%20Jin%20-%20Huang%20Jin%20Hai.epub"
+    },
+    {
+      "id": "4581502ed5",
+      "title": "回顾与展望——一棵“四人帮好苗子”的自述",
+      "author": "董学诚",
+      "format": "EPUB",
+      "size": "1.4 MB",
+      "filename": "Hui Gu Yu Zhan Wang ----Yi Ke _ - Dong Xue Cheng.epub",
+      "description": "",
+      "cover_url": "./data/covers/4581502ed5.jpeg",
+      "download_url": "books/Hui%20Gu%20Yu%20Zhan%20Wang%20----Yi%20Ke%20_%20-%20Dong%20Xue%20Cheng.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Hui%20Gu%20Yu%20Zhan%20Wang%20----Yi%20Ke%20_%20-%20Dong%20Xue%20Cheng.epub"
+    },
+    {
+      "id": "386d4fc5b9",
+      "title": "革命造反年代：上海文革運動史稿",
+      "author": "李逊",
+      "format": "EPUB",
+      "size": "6.2 MB",
+      "filename": "Ge Ming Zao Fan Nian Dai _Shang - Li Xun.epub",
+      "description": "",
+      "cover_url": "./data/covers/386d4fc5b9.jpeg",
+      "download_url": "books/Ge%20Ming%20Zao%20Fan%20Nian%20Dai%20_Shang%20-%20Li%20Xun.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Ge%20Ming%20Zao%20Fan%20Nian%20Dai%20_Shang%20-%20Li%20Xun.epub"
+    }
+  ]
+}
