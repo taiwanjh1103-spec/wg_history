@@ -680,20 +680,34 @@ export class EpubEngine implements ReaderEngine {
       };
       let touchStartX = 0;
       let touchStartY = 0;
+      let touchLastX = 0;
+      let touchLastY = 0;
       let touchActive = false;
-      doc.addEventListener("touchstart", (event: TouchEvent) => {
+      const touchTarget = doc.defaultView || doc;
+      touchTarget.addEventListener("touchstart", ((event: TouchEvent) => {
         if (event.touches.length !== 1) { touchActive = false; return; }
-        touchStartX = event.touches[0].clientX;
-        touchStartY = event.touches[0].clientY;
+        touchStartX = touchLastX = event.touches[0].screenX;
+        touchStartY = touchLastY = event.touches[0].screenY;
         touchActive = true;
-      }, { passive: true });
-      doc.addEventListener("touchend", (event: TouchEvent) => {
-        if (!touchActive || event.changedTouches.length === 0) return;
+      }) as EventListener, { capture: true, passive: true });
+      touchTarget.addEventListener("touchmove", ((event: TouchEvent) => {
+        if (!touchActive || event.touches.length !== 1) return;
+        touchLastX = event.touches[0].screenX;
+        touchLastY = event.touches[0].screenY;
+        const dx = touchLastX - touchStartX;
+        const dy = touchLastY - touchStartY;
+        if (this.flow === "paginated" && Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.4 && event.cancelable) {
+          event.preventDefault();
+        }
+      }) as EventListener, { capture: true, passive: false });
+      touchTarget.addEventListener("touchend", ((event: TouchEvent) => {
+        if (!touchActive) return;
         touchActive = false;
-        const touch = event.changedTouches[0];
-        trySwipeTurn(touch.clientX - touchStartX, touch.clientY - touchStartY);
-      }, { passive: true });
-      doc.addEventListener("touchcancel", () => { touchActive = false; }, { passive: true });
+        const endX = event.changedTouches.length ? event.changedTouches[0].screenX : touchLastX;
+        const endY = event.changedTouches.length ? event.changedTouches[0].screenY : touchLastY;
+        trySwipeTurn(endX - touchStartX, endY - touchStartY);
+      }) as EventListener, { capture: true, passive: true });
+      touchTarget.addEventListener("touchcancel", () => { touchActive = false; }, { capture: true, passive: true });
       let pointerStartX = 0;
       let pointerStartY = 0;
       let pointerActive = false;

@@ -41,7 +41,6 @@ export class ReaderView {
   private destroyed = false;
   private pendingProgress?: { locator: Locator; progress: number };
   private progressTimer?: number;
-  private navFlashTimer?: number;
   private keyHandler = (event: KeyboardEvent) => {
     if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); void this.engine?.next(); }
     if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); void this.engine?.prev(); }
@@ -69,7 +68,7 @@ export class ReaderView {
         onMetadata: (metadata) => { this.metadata = metadata; this.updateMetadata(metadata); },
         onLocation: (locator, progress) => this.onLocation(locator, progress),
         onImage: () => {},
-        onInteraction: () => { this.closeDrawers(); this.flashPageZones(); },
+        onInteraction: () => this.closeDrawers(),
         onError: (error) => this.showError(error)
       };
       await this.engine.open(this.book.url ? { kind: "url", url: this.book.url, name: this.book.name } : sourceFromRecord(this.book), host);
@@ -109,16 +108,18 @@ export class ReaderView {
         <aside class="reader-drawer appearance-panel" id="appearance-panel"><div class="drawer-header"><div><h2>阅读显示</h2></div><button class="drawer-close" data-close-drawer>×</button></div><div class="drawer-section flow-settings"><label>阅读方式</label><div class="segment-control"><button data-reader-flow="paginated" class="${this.preferences.flow === "paginated" ? "active" : ""}">分页翻页</button><button data-reader-flow="scrolled" class="${this.preferences.flow === "scrolled" ? "active" : ""}">上下滚动</button></div></div><div class="drawer-section direction-settings"><label>翻页方向</label><div class="segment-control"><button data-reader-direction="forward" class="${this.preferences.direction === "forward" ? "active" : ""}">正序</button><button data-reader-direction="reverse" class="${this.preferences.direction === "reverse" ? "active" : ""}">倒序（日漫）</button></div></div><div class="drawer-section spread-settings"><label>单页 / 双页</label><div class="segment-control"><button data-reader-spread="single" class="${this.preferences.spread === "single" ? "active" : ""}">单页</button><button data-reader-spread="double" class="${this.preferences.spread === "double" ? "active" : ""}">双页</button></div></div><div class="drawer-section scroll-zoom-settings"><label>${this.book.format === "comic" ? "漫画缩放" : "滚动宽度 / 缩放"} <strong id="reader-zoom-value">${this.preferences.scrollZoom}%</strong></label><div class="font-control"><button class="button secondary" id="zoom-down">−</button><button class="button secondary" id="zoom-up">＋</button></div><input id="reader-zoom" type="range" min="30" max="100" step="5" value="${this.preferences.scrollZoom}"></div><div class="drawer-section"><label>字号 <strong id="reader-font-value">${this.preferences.fontSize}%</strong></label><div class="font-control"><button class="button secondary" id="font-down">A−</button><button class="button secondary" id="font-up">A＋</button></div></div><div class="drawer-section"><label>正文字体</label><div class="segment-control">${FONT_OPTIONS.map((f) => `<button class="${this.preferences.fontFamily === f.id ? "active" : ""}" data-reader-font="${f.id}">${f.label}</button>`).join("")}</div></div><div class="drawer-section page-fit-settings"><label>页面适应</label><button class="button secondary" id="fit-button">切换适应宽度 / 整页</button></div><div class="drawer-section"><label>正文行距 <strong id="reader-line-value">${this.preferences.lineHeight.toFixed(2)}</strong></label><input id="reader-line-height" type="range" min="1.35" max="2.4" step="0.05" value="${this.preferences.lineHeight}"></div><div class="drawer-section"><label>背景主题</label><div class="reader-themes">${THEME_OPTIONS.map((theme) => `<button class="theme-dot theme-${theme.id} ${this.preferences.theme === theme.id ? "active" : ""}" data-reader-theme="${theme.id}" title="${theme.label}"><span></span>${theme.label}</button>`).join("")}</div></div><div class="drawer-section epub-image-settings"><label>EPUB 配图</label><div class="segment-control vertical"><button data-reader-image-fit="contain" class="${this.preferences.imageFit === "contain" ? "active" : ""}">整图放大</button><button data-reader-image-fit="width" class="${this.preferences.imageFit === "width" ? "active" : ""}">适应宽度</button><button data-reader-image-fit="original" class="${this.preferences.imageFit === "original" ? "active" : ""}">原始尺寸</button></div></div></aside>
         <aside class="reader-drawer page-jump-panel" id="page-jump-panel"><div class="drawer-header"><div><h2>跳转页码</h2></div><button class="drawer-close" data-close-drawer>×</button></div><form id="jump-form" class="jump-form"><label>${this.book.format === "epub" ? "输入当前章节页码" : "输入页码"}</label><div><input id="jump-page" type="number" min="1" inputmode="numeric" placeholder="页码"><button class="button primary" type="submit">跳转</button></div></form></aside>
         <section class="reader-stage" id="reader-stage">
-          <button class="page-zone page-zone-prev" id="page-zone-prev" aria-label="上一页"><span>‹</span></button>
           <div id="reader-surface" class="reader-surface"><div class="loading-orbit"></div></div>
-          <button class="page-zone page-zone-next" id="page-zone-next" aria-label="下一页"><span>›</span></button>
         </section>
       </main>
-      <div class="reader-floating-controls">
-        <button class="reader-page-fab" id="reader-page-button" title="页码与跳转"><strong id="reader-counter">载入中…</strong><small id="reader-percent">${this.book.format === "epub" ? "计算中" : "0%"}</small></button>
-        <button class="reader-fab" id="chapter-button" aria-label="目录" title="目录">☰</button>
-        <button class="reader-fab" id="appearance-button" aria-label="阅读显示" title="阅读显示">◐</button>
-      </div>
+      <footer class="reader-bottombar" aria-label="阅读控制栏">
+        <button class="reader-bar-nav" id="page-zone-prev" aria-label="上一页" title="上一页">‹</button>
+        <div class="reader-bar-center">
+          <button class="reader-bar-page" id="reader-page-button" title="页码与跳转"><span id="reader-counter">载入中…</span><small id="reader-percent">${this.book.format === "epub" ? "计算中" : "0%"}</small></button>
+          <button class="reader-bar-btn" id="chapter-button" aria-label="目录" title="目录">目录</button>
+          <button class="reader-bar-btn" id="appearance-button" aria-label="阅读显示" title="阅读显示">显示</button>
+        </div>
+        <button class="reader-bar-nav" id="page-zone-next" aria-label="下一页" title="下一页">›</button>
+      </footer>
       <div class="image-preview" id="image-preview" aria-hidden="true">
         <div class="image-preview-backdrop" data-preview-close></div>
         <img class="image-preview-image" id="image-preview-image" alt="图片预览">
@@ -134,8 +135,8 @@ export class ReaderView {
   }
 
   private bindControls(): void {
-    const prev = (event?: Event) => { (event?.currentTarget as HTMLElement | null)?.blur?.(); this.flashPageZones(); void this.engine?.prev(); };
-    const next = (event?: Event) => { (event?.currentTarget as HTMLElement | null)?.blur?.(); this.flashPageZones(); void this.engine?.next(); };
+    const prev = (event?: Event) => { (event?.currentTarget as HTMLElement | null)?.blur?.(); void this.engine?.prev(); };
+    const next = (event?: Event) => { (event?.currentTarget as HTMLElement | null)?.blur?.(); void this.engine?.next(); };
     this.root.querySelector("#page-zone-prev")?.addEventListener("click", prev);
     this.root.querySelector("#page-zone-next")?.addEventListener("click", next);
     this.root.querySelector("#chapter-button")?.addEventListener("click", () => this.toggleDrawer("chapter-panel"));
@@ -150,7 +151,7 @@ export class ReaderView {
     this.root.querySelectorAll("[data-close-drawer]").forEach((node) => node.addEventListener("click", () => this.closeDrawers()));
     this.root.addEventListener("pointerdown", (event) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (!target?.closest(".reader-drawer, .reader-floating-controls")) this.closeDrawers();
+      if (!target?.closest(".reader-drawer, .reader-bottombar")) this.closeDrawers();
     });
     this.root.querySelector("#font-down")?.addEventListener("click", () => this.adjustFont(-10));
     this.root.querySelector("#font-up")?.addEventListener("click", () => this.adjustFont(10));
@@ -190,17 +191,6 @@ export class ReaderView {
 
   private isImagePreviewOpen(): boolean {
     return this.root.querySelector("#image-preview.open") !== null;
-  }
-
-  private flashPageZones(): void {
-    const shell = this.root.querySelector(".reader-shell");
-    if (!shell) return;
-    shell.classList.add("nav-flash");
-    window.clearTimeout(this.navFlashTimer);
-    this.navFlashTimer = window.setTimeout(() => {
-      this.navFlashTimer = undefined;
-      shell.classList.remove("nav-flash");
-    }, 300);
   }
 
   private openImagePreview(_image: { src: string; name?: string }): void {}
@@ -405,8 +395,6 @@ export class ReaderView {
     this.destroyed = true;
     window.clearTimeout(this.progressTimer);
     this.progressTimer = undefined;
-    window.clearTimeout(this.navFlashTimer);
-    this.navFlashTimer = undefined;
     const pending = this.pendingProgress;
     this.pendingProgress = undefined;
     if (pending) void updateProgress(this.book.id, pending.locator, pending.progress);
