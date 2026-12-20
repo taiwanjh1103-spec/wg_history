@@ -53,9 +53,10 @@
     document.title = name;
     if (id) document.getElementById("backLink").href = `./book.html?id=${encodeURIComponent(id)}`;
     if (fileUrl) {
-      document.getElementById("downloadLink").href = fileUrl;
+      const resolvedFileUrl = new URL(fileUrl, location.href).href;
+      document.getElementById("downloadLink").href = resolvedFileUrl;
       document.getElementById("readerFrame").src =
-        `${READER_ORIGIN}?url=${encodeURIComponent(fileUrl)}&name=${encodeURIComponent(name)}&embed=1`;
+        `${READER_ORIGIN}?url=${encodeURIComponent(resolvedFileUrl)}&name=${encodeURIComponent(name)}&embed=1`;
     } else {
       document.getElementById("bookTitle").textContent = "缺少文件参数";
       document.getElementById("downloadLink").style.display = "none";

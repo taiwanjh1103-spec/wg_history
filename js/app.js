@@ -261,7 +261,8 @@
       : "—";
 
     const formatRows = book.files.map((f, idx) => {
-      const readUrl = `./read.html?url=${encodeURIComponent(f.file_url)}&name=${encodeURIComponent(f.filename)}&id=${encodeURIComponent(book.id)}`;
+      const resolvedUrl = f.download_url ? new URL(f.download_url, location.href).href : f.file_url;
+      const readUrl = `./read.html?url=${encodeURIComponent(resolvedUrl)}&name=${encodeURIComponent(f.filename)}&id=${encodeURIComponent(book.id)}`;
       const isPrimary = f.format === "EPUB" || (idx === 0 && !book.files.some((x) => x.format === "EPUB"));
       const badgeCls = f.format === "EPUB" ? "fmt-epub" : f.format === "PDF" ? "fmt-pdf" : "";
       return `
