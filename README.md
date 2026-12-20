@@ -4,7 +4,7 @@
 
 在线书库主页：[https://taiwanjh1103-spec.github.io/wg_history/](https://taiwanjh1103-spec.github.io/wg_history/)
 
-如在阅览中发现错字、标点或引注不妥之处，敬请前往 [Issues](https://github.com/taiwanjh1103-spec/wg_history/issues) 反馈指正，群策群力、务求去伪存真。
+如在阅览中发现错字、标点或引注不妥之处，敬请前往 [Issues](https://github.com/taiwanjh1103-spec/wg_history/issues) 反馈。
 
 ## 馆藏目录（共 0 册）
 
