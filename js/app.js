@@ -1,12 +1,25 @@
 (() => {
   const DATA_URL = "./data/books.json";
-  const ISSUES_URL = "https://github.com/taiwanjh1103-spec/wg_history/issues";
+  const ISSUES_NEW_URL = "https://github.com/taiwanjh1103-spec/wg_history/issues/new";
   const FORMAT_ORDER = { EPUB: 0, PDF: 1, TXT: 2 };
 
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     }[c]));
+  }
+
+  function highlight(text, query) {
+    const raw = String(text ?? "");
+    const q = (query || "").trim();
+    if (!q) return esc(raw);
+    const idx = raw.toLowerCase().indexOf(q.toLowerCase());
+    if (idx === -1) return esc(raw);
+    return (
+      esc(raw.slice(0, idx)) +
+      `<mark class="hl">${esc(raw.slice(idx, idx + q.length))}</mark>` +
+      esc(raw.slice(idx + q.length))
+    );
   }
 
   function parseRegions(book) {
@@ -16,6 +29,14 @@
     const raw = String(book.region || "").trim();
     if (!raw || raw === "—") return [];
     return raw.split(/[、,，/]+/).map((r) => r.trim()).filter((r) => r && r !== "—");
+  }
+
+  function niceDownloadName(book, file) {
+    const ext = file.format ? `.${file.format.toLowerCase()}` : "";
+    const base = book.author && book.author !== "—"
+      ? `${book.title} - ${book.author}`
+      : book.title;
+    return `${base}${ext}`.replace(/[\\/:*?"<>|]/g, " ");
   }
 
   // 把同一本书的不同格式（EPUB / PDF / TXT）合并成一条馆藏记录
@@ -51,7 +72,6 @@
           entry.author = item.author;
         }
         if (!entry.description && item.description) entry.description = item.description;
-        // 优先使用 EPUB 封面
         if ((!entry.cover_url || fileEntry.format === "EPUB") && item.cover_url) {
           entry.cover_url = item.cover_url;
         }
@@ -64,18 +84,17 @@
     const grouped = Array.from(map.values());
     for (const book of grouped) {
       book.files.sort((a, b) => (FORMAT_ORDER[a.format] ?? 9) - (FORMAT_ORDER[b.format] ?? 9));
-      // 默认书目 ID 使用排序后的首选格式（优先 EPUB）
       if (book.files[0]) book.id = book.files[0].id;
     }
     return grouped;
   }
 
-  function coverHTML(book) {
+  function coverHTML(book, cls = "detail-cover") {
     if (book.cover_url) {
-      return `<div class="detail-cover"><img src="${esc(book.cover_url)}" alt="${esc(book.title)}" /></div>`;
+      return `<div class="${cls}"><img src="${esc(book.cover_url)}" alt="${esc(book.title)}" loading="lazy" /></div>`;
     }
     return `
-      <div class="detail-cover">
+      <div class="${cls}">
         <div class="cover-typo">
           <div class="cover-frame">
             <div class="cover-title">${esc(book.title)}</div>
@@ -83,6 +102,84 @@
           </div>
         </div>
       </div>`;
+  }
+
+  // 全局反馈弹窗（预填 GitHub Issues + 一键复制）
+  function setupFeedbackModal() {
+    let currentBookTitle = "";
+    const backdrop = document.createElement("div");
+    backdrop.className = "modal-backdrop";
+    backdrop.id = "feedbackModal";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.innerHTML = `
+      <div class="modal-card">
+        <h2>反馈</h2>
+        <div class="modal-field">
+          <label for="fbBook">书名（可选）</label>
+          <input type="text" id="fbBook" placeholder="若针对某本书，请填写书名" />
+        </div>
+        <div class="modal-field">
+          <label for="fbContent">错处或建议</label>
+          <textarea id="fbContent" placeholder="例如：第 X 章错字、排版或引注问题"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="fbCancel">取消</button>
+          <button type="button" class="btn btn-outline" id="fbCopy">复制内容</button>
+          <button type="button" class="btn btn-primary" id="fbSubmit">前往提交</button>
+        </div>
+        <p class="modal-note">将打开已预填内容的 GitHub Issues 页面，确认后提交即可。</p>
+      </div>`;
+    document.body.appendChild(backdrop);
+
+    const fbBook = backdrop.querySelector("#fbBook");
+    const fbContent = backdrop.querySelector("#fbContent");
+    const close = () => backdrop.classList.remove("open");
+    const open = (presetTitle = "") => {
+      fbBook.value = presetTitle || currentBookTitle || "";
+      backdrop.classList.add("open");
+      fbContent.focus();
+    };
+
+    const buildText = () => {
+      const b = fbBook.value.trim();
+      const c = fbContent.value.trim();
+      return `书名：${b || "未指定"}\n\n问题说明：\n${c || "（请补充）"}`;
+    };
+
+    backdrop.querySelector("#fbCancel").addEventListener("click", close);
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
+    backdrop.querySelector("#fbCopy").addEventListener("click", async () => {
+      const btn = backdrop.querySelector("#fbCopy");
+      try {
+        await navigator.clipboard.writeText(buildText());
+        btn.textContent = "已复制";
+        setTimeout(() => { btn.textContent = "复制内容"; }, 1500);
+      } catch {
+        prompt("请手动复制：", buildText());
+      }
+    });
+
+    backdrop.querySelector("#fbSubmit").addEventListener("click", () => {
+      const b = fbBook.value.trim();
+      const title = b ? `勘误反馈：${b}` : "资料反馈";
+      const url = `${ISSUES_NEW_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(buildText())}`;
+      window.open(url, "_blank", "noopener");
+      close();
+    });
+
+    document.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-feedback-open]");
+      if (!trigger) return;
+      e.preventDefault();
+      open(trigger.dataset.bookTitle || "");
+    });
+
+    return {
+      setBookTitle(t) { currentBookTitle = t || ""; }
+    };
   }
 
   async function loadCatalog() {
@@ -113,6 +210,8 @@
     if (state.region !== "ALL") p.set("region", state.region);
     if (state.author !== "ALL") p.set("author", state.author);
     if (state.q) p.set("q", state.q);
+    if (state.sort && state.sort !== "title") p.set("sort", state.sort);
+    if (state.view && state.view !== "list") p.set("view", state.view);
     return p.toString();
   }
 
@@ -120,6 +219,9 @@
     const listEl = document.getElementById("bookList");
     const regionPillsEl = document.getElementById("regionPills");
     const authorPillsEl = document.getElementById("authorPills");
+    const activeFiltersEl = document.getElementById("activeFilters");
+    const sortSelect = document.getElementById("sortSelect");
+    const viewBtns = document.querySelectorAll(".view-btn[data-view]");
     if (!listEl || !regionPillsEl || !authorPillsEl) return;
 
     const searchInput = document.getElementById("searchInput");
@@ -133,14 +235,26 @@
       region: params.get("region") || "ALL",
       author: params.get("author") || "ALL",
       q: params.get("q") || "",
+      sort: params.get("sort") === "author" ? "author" : "title",
+      view: params.get("view") === "grid" ? "grid" : "list",
     };
 
     if (searchInput && state.q) searchInput.value = state.q;
+    if (sortSelect) sortSelect.value = state.sort;
 
     function syncURL() {
       const qs = buildQueryString(state);
       const next = qs ? `${location.pathname}?${qs}` : location.pathname;
       history.replaceState(null, "", next);
+    }
+
+    function resetAll() {
+      state.region = "ALL";
+      state.author = "ALL";
+      state.q = "";
+      if (searchInput) searchInput.value = "";
+      syncURL();
+      render();
     }
 
     function renderPillGroup(container, entries, activeVal, onSelect) {
@@ -159,6 +273,34 @@
       });
     }
 
+    function renderActiveChips() {
+      if (!activeFiltersEl) return;
+      const chips = [];
+      if (state.region !== "ALL") {
+        chips.push(`<button type="button" class="active-chip" data-clear="region">${esc(state.region)} <span aria-hidden="true">×</span></button>`);
+      }
+      if (state.author !== "ALL") {
+        chips.push(`<button type="button" class="active-chip" data-clear="author">${esc(state.author)} <span aria-hidden="true">×</span></button>`);
+      }
+      if (state.q) {
+        chips.push(`<button type="button" class="active-chip" data-clear="q">“${esc(state.q)}” <span aria-hidden="true">×</span></button>`);
+      }
+      activeFiltersEl.innerHTML = chips.join("");
+      activeFiltersEl.querySelectorAll(".active-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const k = chip.dataset.clear;
+          if (k === "q") {
+            state.q = "";
+            if (searchInput) searchInput.value = "";
+          } else {
+            state[k] = "ALL";
+          }
+          syncURL();
+          render();
+        });
+      });
+    }
+
     function render() {
       const q = (state.q || "").trim().toLowerCase();
       const filtered = books.filter((b) => {
@@ -171,6 +313,14 @@
         return true;
       });
 
+      filtered.sort((a, b) => {
+        if (state.sort === "author") {
+          const cmp = a.author.localeCompare(b.author, "zh-CN");
+          if (cmp !== 0) return cmp;
+        }
+        return a.title.localeCompare(b.title, "zh-CN");
+      });
+
       renderPillGroup(regionPillsEl, regions, state.region, (val) => {
         state.region = val;
         syncURL();
@@ -181,6 +331,12 @@
         syncURL();
         render();
       });
+      renderActiveChips();
+
+      viewBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === state.view);
+      });
+      listEl.classList.toggle("is-grid", state.view === "grid");
 
       if (countEl) {
         countEl.textContent = filtered.length === books.length
@@ -190,8 +346,11 @@
 
       if (!filtered.length) {
         listEl.innerHTML = `<li class="empty-state">${
-          books.length === 0 ? "暂无书目。" : "没有找到匹配结果。"
+          books.length === 0
+            ? "暂无书目。"
+            : `没有找到匹配结果。<button type="button" class="reset-btn" id="resetFilterBtn">重置筛选</button>`
         }</li>`;
+        document.getElementById("resetFilterBtn")?.addEventListener("click", resetAll);
         return;
       }
 
@@ -200,22 +359,35 @@
         const detailParams = new URLSearchParams({ id: b.id });
         if (backQs) detailParams.set("from", backQs);
         const href = `./book.html?${detailParams.toString()}`;
-        const desc = b.description ? `<p class="book-row-desc">${esc(b.description)}</p>` : "";
-        const fmtText = b.files.map((f) => f.format).join(" / ");
-        const metaParts = [];
-        if (b.regions.length) metaParts.push(b.regions.join("、"));
-        if (fmtText) metaParts.push(fmtText);
-        const metaHTML = metaParts.length
-          ? `<span class="book-row-meta">${esc(metaParts.join(" · "))}</span>`
+        const fmtBadges = b.files.map((f) => {
+          const cls = f.format === "EPUB" ? "fmt-epub" : f.format === "PDF" ? "fmt-pdf" : "";
+          return `<span class="mini-badge ${cls}">${esc(f.format)}</span>`;
+        }).join("");
+        const regionBadge = b.regions.length
+          ? `<span class="mini-region">${highlight(b.regions.join("、"), state.q)}</span>`
           : "";
+
+        if (state.view === "grid") {
+          return `
+            <li class="book-card">
+              <a class="book-card-link" href="${href}">
+                ${coverHTML(b, "book-card-cover")}
+                <h2 class="book-card-title">${highlight(b.title, state.q)}</h2>
+                <div class="book-card-author">${highlight(b.author, state.q)}</div>
+                <div class="book-card-tags">${regionBadge}${fmtBadges}</div>
+              </a>
+            </li>`;
+        }
+
+        const desc = b.description ? `<p class="book-row-desc">${highlight(b.description, state.q)}</p>` : "";
         return `
           <li class="book-row">
             <div class="book-row-head">
               <div class="book-row-main">
-                <h2 class="book-row-title"><a href="${href}">${esc(b.title)}</a></h2>
-                <span class="book-row-author">${esc(b.author)}</span>
+                <h2 class="book-row-title"><a href="${href}">${highlight(b.title, state.q)}</a></h2>
+                <span class="book-row-author">${highlight(b.author, state.q)}</span>
               </div>
-              ${metaHTML}
+              <div class="book-row-tags">${regionBadge}${fmtBadges}</div>
             </div>
             ${desc}
           </li>`;
@@ -228,10 +400,24 @@
       render();
     });
 
+    sortSelect?.addEventListener("change", () => {
+      state.sort = sortSelect.value;
+      syncURL();
+      render();
+    });
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        syncURL();
+        render();
+      });
+    });
+
     render();
   }
 
-  function initDetail(books) {
+  function initDetail(books, feedback) {
     const box = document.getElementById("detailContainer");
     const searchInput = document.getElementById("searchInput");
     if (!box) return;
@@ -255,6 +441,7 @@
     }
 
     document.title = `${book.title} — 六七十年代历史资料`;
+    feedback?.setBookTitle(book.title);
 
     const regionCell = book.regions.length
       ? book.regions.map((r) => `<a class="region-link" href="./index.html?region=${encodeURIComponent(r)}">${esc(r)}</a>`).join(`<span class="region-sep">、</span>`)
@@ -262,9 +449,10 @@
 
     const formatRows = book.files.map((f, idx) => {
       const resolvedUrl = f.download_url ? new URL(f.download_url, location.href).href : f.file_url;
-      const readUrl = `./read.html?url=${encodeURIComponent(resolvedUrl)}&name=${encodeURIComponent(f.filename)}&id=${encodeURIComponent(book.id)}`;
+      const readUrl = `./read.html?url=${encodeURIComponent(resolvedUrl)}&name=${encodeURIComponent(f.filename)}&id=${encodeURIComponent(book.id)}&title=${encodeURIComponent(book.title)}&author=${encodeURIComponent(book.author)}`;
       const isPrimary = f.format === "EPUB" || (idx === 0 && !book.files.some((x) => x.format === "EPUB"));
       const badgeCls = f.format === "EPUB" ? "fmt-epub" : f.format === "PDF" ? "fmt-pdf" : "";
+      const dlName = niceDownloadName(book, f);
       return `
         <div class="format-card">
           <div class="format-card-info">
@@ -273,7 +461,7 @@
           </div>
           <div class="format-actions">
             <a class="btn ${isPrimary ? "btn-primary" : "btn-outline"}" href="${readUrl}">在线阅读</a>
-            <a class="btn btn-outline" href="${esc(f.download_url)}" download>下载</a>
+            <a class="btn btn-outline" href="${esc(f.download_url)}" download="${esc(dlName)}">下载</a>
           </div>
         </div>`;
     }).join("");
@@ -296,7 +484,7 @@
           </div>
           <div class="detail-actions">
             <a class="btn btn-outline" href="${esc(backUrl)}">返回</a>
-            <a class="feedback-link" href="${ISSUES_URL}" target="_blank" rel="noopener">反馈</a>
+            <a class="feedback-link" href="${ISSUES_NEW_URL}" data-feedback-open data-book-title="${esc(book.title)}">反馈</a>
           </div>
         </div>
       </div>`;
@@ -305,6 +493,7 @@
   document.addEventListener("DOMContentLoaded", async () => {
     const page = document.body.dataset.page;
     const searchInput = document.getElementById("searchInput");
+    const feedback = setupFeedbackModal();
 
     if (page === "about") {
       searchInput?.addEventListener("keydown", (e) => {
@@ -318,7 +507,7 @@
     try {
       const books = await loadCatalog();
       if (page === "index") initIndex(books);
-      else if (page === "detail") initDetail(books);
+      else if (page === "detail") initDetail(books, feedback);
     } catch (err) {
       const target = document.getElementById("bookList") || document.getElementById("detailContainer");
       if (target) target.innerHTML = `<div class="empty-state">加载失败：${esc(err.message)}</div>`;

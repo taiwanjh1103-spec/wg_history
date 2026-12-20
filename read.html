@@ -3,64 +3,244 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>在线阅读</title>
+  <title>在线阅读 — 六七十年代历史资料</title>
   <style>
     :root {
-      --bg: #fdf6ec;
-      --primary: #7b2c2c;
-      --heading: #1f1b18;
-      --border: #dfd5c6;
-      --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --bg: #f7f1e7;
+      --surface: #fffcf7;
+      --primary: #7a2626;
+      --primary-dark: #5c1b1b;
+      --heading: #1b1613;
+      --text: #2c2622;
+      --muted: #70655a;
+      --border: #ddd2c1;
+      --border-strong: #c8baa5;
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; height: 100%; overflow: hidden;
       background: var(--bg); color: var(--heading); font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
     }
     .topbar {
-      height: 46px; padding: 0 16px; background: var(--bg);
+      height: 48px; padding: 0 14px;
+      background: rgba(247, 241, 231, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
-    .topbar a {
-      color: var(--primary); text-decoration: none; font-size: 0.86rem;
-      white-space: nowrap; padding: 4px 10px;
-      border: 1px solid var(--border); border-radius: 4px; background: #fffdf9;
+    body.bar-collapsed .topbar {
+      height: 0; padding-top: 0; padding-bottom: 0; border-bottom: 0;
+      overflow: hidden; opacity: 0; pointer-events: none;
+    }
+    .bar-btn {
+      color: var(--text); text-decoration: none; font-size: 0.84rem; font-family: inherit;
+      white-space: nowrap; padding: 5px 11px; cursor: pointer;
+      border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+    .bar-btn:hover {
+      border-color: var(--primary); color: var(--primary); background: #fff;
+    }
+    .bar-group {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
     }
     .topbar .title {
-      font-family: var(--serif); font-size: 0.95rem; font-weight: 700;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      text-align: center; flex: 1;
+      font-family: var(--serif); font-size: 0.96rem; font-weight: 700;
+      color: var(--heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      text-align: center; flex: 1; letter-spacing: 0.02em;
     }
-    iframe { width: 100%; height: calc(100% - 46px); border: 0; background: var(--bg); }
+    .topbar .title-author {
+      font-weight: 400; color: var(--muted); font-size: 0.86rem; margin-left: 6px;
+    }
+    .expand-fab {
+      position: fixed; top: 10px; right: 12px; z-index: 30;
+      display: none; padding: 5px 11px; font-size: 0.8rem; font-family: inherit;
+      color: var(--primary); background: rgba(255, 252, 247, 0.88);
+      border: 1px solid var(--border-strong); border-radius: 999px;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      cursor: pointer; box-shadow: 0 2px 8px rgba(27, 22, 19, 0.12);
+    }
+    body.bar-collapsed .expand-fab { display: inline-flex; align-items: center; }
+    iframe {
+      width: 100%; height: calc(100% - 48px); border: 0; background: var(--bg);
+      transition: height 0.2s ease;
+    }
+    body.bar-collapsed iframe { height: 100%; }
+
+    /* 反馈弹窗 */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(27, 22, 19, 0.42);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; padding: 22px 24px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 2px solid var(--primary); border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(27, 22, 19, 0.22);
+    }
+    .modal-card h2 {
+      margin: 0 0 14px; font-family: var(--serif); font-size: 1.15rem; color: var(--heading);
+    }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label {
+      display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px;
+    }
+    .modal-field input, .modal-field textarea {
+      width: 100%; padding: 8px 10px; font-size: 0.9rem; font-family: inherit;
+      color: var(--text); background: #fff; border: 1px solid var(--border-strong);
+      border-radius: 4px;
+    }
+    .modal-field textarea { min-height: 92px; resize: vertical; line-height: 1.6; }
+    .modal-field input:focus, .modal-field textarea:focus {
+      outline: none; border-color: var(--primary);
+    }
+    .modal-actions {
+      display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+    .modal-note { font-size: 0.78rem; color: var(--muted); margin: 10px 0 0; }
+    @media (max-width: 560px) {
+      .topbar { padding: 0 10px; gap: 6px; }
+      .bar-btn { padding: 4px 8px; font-size: 0.8rem; }
+      .topbar .title-author { display: none; }
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a id="backLink" href="./index.html">← 返回</a>
+  <header class="topbar" id="topbar">
+    <a id="backLink" class="bar-btn" href="./index.html">← 返回</a>
     <div class="title" id="bookTitle">加载中……</div>
-    <a id="downloadLink" href="#" download>下载</a>
+    <div class="bar-group">
+      <button type="button" class="bar-btn" id="feedbackBtn">反馈</button>
+      <a id="downloadLink" class="bar-btn" href="#" download>下载</a>
+      <button type="button" class="bar-btn" id="collapseBtn" title="收起顶栏">收起</button>
+    </div>
   </header>
+  <button type="button" class="expand-fab" id="expandBtn">展开顶栏</button>
   <iframe id="readerFrame" title="在线阅读器" allow="fullscreen"></iframe>
+
+  <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <div class="modal-card">
+      <h2 id="fbTitle">反馈</h2>
+      <div class="modal-field">
+        <label for="fbBook">书名</label>
+        <input type="text" id="fbBook" />
+      </div>
+      <div class="modal-field">
+        <label for="fbContent">错处或建议</label>
+        <textarea id="fbContent" placeholder="例如：第 X 章错字、排版或引注问题"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="bar-btn" id="fbCancel">取消</button>
+        <button type="button" class="bar-btn" id="fbCopy">复制内容</button>
+        <button type="button" class="bar-btn btn-primary" id="fbSubmit">前往提交</button>
+      </div>
+      <p class="modal-note">将打开已预填内容的 GitHub Issues 页面，确认后提交即可。</p>
+    </div>
+  </div>
+
   <script>
     const READER_ORIGIN = "./reader/";
+    const ISSUES_NEW_URL = "https://github.com/taiwanjh1103-spec/wg_history/issues/new";
     const params = new URLSearchParams(location.search);
     const fileUrl = params.get("url") || "";
     const name = params.get("name") || "文档";
     const id = params.get("id") || "";
-    document.getElementById("bookTitle").textContent = name.replace(/\.(epub|pdf|txt)$/i, "");
-    document.title = name;
+    const bookTitleParam = params.get("title") || "";
+    const bookAuthorParam = params.get("author") || "";
+
+    const fallbackTitle = name.replace(/\.(epub|pdf|txt)$/i, "");
+    const displayTitle = bookTitleParam || fallbackTitle;
+    const extMatch = name.match(/\.(epub|pdf|txt)$/i);
+    const ext = extMatch ? extMatch[0].toLowerCase() : "";
+    const downloadName = bookAuthorParam && bookAuthorParam !== "—"
+      ? `${displayTitle} - ${bookAuthorParam}${ext}`
+      : `${displayTitle}${ext}`;
+
+    const titleEl = document.getElementById("bookTitle");
+    if (bookAuthorParam && bookAuthorParam !== "—") {
+      titleEl.textContent = "";
+      const spanTitle = document.createElement("span");
+      spanTitle.textContent = displayTitle;
+      const spanAuthor = document.createElement("span");
+      spanAuthor.className = "title-author";
+      spanAuthor.textContent = `· ${bookAuthorParam}`;
+      titleEl.append(spanTitle, spanAuthor);
+      document.title = `${displayTitle} · ${bookAuthorParam} — 六七十年代历史资料`;
+    } else {
+      titleEl.textContent = displayTitle;
+      document.title = `${displayTitle} — 六七十年代历史资料`;
+    }
+
     if (id) document.getElementById("backLink").href = `./book.html?id=${encodeURIComponent(id)}`;
     if (fileUrl) {
       const resolvedFileUrl = new URL(fileUrl, location.href).href;
-      document.getElementById("downloadLink").href = resolvedFileUrl;
+      const dl = document.getElementById("downloadLink");
+      dl.href = resolvedFileUrl;
+      dl.setAttribute("download", downloadName);
       document.getElementById("readerFrame").src =
         `${READER_ORIGIN}?url=${encodeURIComponent(resolvedFileUrl)}&name=${encodeURIComponent(name)}&embed=1`;
     } else {
-      document.getElementById("bookTitle").textContent = "缺少文件参数";
+      titleEl.textContent = "缺少文件参数";
       document.getElementById("downloadLink").style.display = "none";
     }
+
+    // 收起 / 展开顶栏
+    document.getElementById("collapseBtn").addEventListener("click", () => {
+      document.body.classList.add("bar-collapsed");
+    });
+    document.getElementById("expandBtn").addEventListener("click", () => {
+      document.body.classList.remove("bar-collapsed");
+    });
+
+    // 反馈弹窗
+    const modal = document.getElementById("feedbackModal");
+    const fbBook = document.getElementById("fbBook");
+    const fbContent = document.getElementById("fbContent");
+    const openModal = () => {
+      fbBook.value = displayTitle;
+      modal.classList.add("open");
+      fbContent.focus();
+    };
+    const closeModal = () => modal.classList.remove("open");
+    document.getElementById("feedbackBtn").addEventListener("click", openModal);
+    document.getElementById("fbCancel").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    const buildText = () => {
+      const b = fbBook.value.trim();
+      const c = fbContent.value.trim();
+      return `书名：${b || "未指定"}\n\n问题说明：\n${c || "（请补充）"}`;
+    };
+    document.getElementById("fbCopy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildText());
+        const btn = document.getElementById("fbCopy");
+        btn.textContent = "已复制";
+        setTimeout(() => { btn.textContent = "复制内容"; }, 1500);
+      } catch {
+        prompt("请手动复制：", buildText());
+      }
+    });
+    document.getElementById("fbSubmit").addEventListener("click", () => {
+      const b = fbBook.value.trim();
+      const title = b ? `勘误反馈：${b}` : "资料反馈";
+      const url = `${ISSUES_NEW_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(buildText())}`;
+      window.open(url, "_blank", "noopener");
+      closeModal();
+    });
   </script>
 </body>
 </html>
