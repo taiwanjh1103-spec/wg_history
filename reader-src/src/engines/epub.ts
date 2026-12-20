@@ -665,42 +665,27 @@ export class EpubEngine implements ReaderEngine {
     if (doc.body.dataset.archiveInteractionBound !== "1") {
       doc.body.dataset.archiveInteractionBound = "1";
       const notifyInteraction = () => this.host?.onInteraction?.();
-      const previewImage = (event: Event) => {
-        // The target belongs to the iframe's realm, so `instanceof Element`
-        // from the parent window is false for otherwise normal DOM elements.
-        const eventTarget = event.target as Element | null;
-        const target = eventTarget?.closest?.("img, svg") || null;
-        if (!target) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (target.tagName.toLowerCase() === "img") {
-          const image = target as HTMLImageElement;
-          const candidate = image.alt || image.currentSrc || image.src;
-          const name = candidate.split("/").pop()?.split("?")[0];
-          this.host?.onImage?.({
-            src: image.currentSrc || image.src,
-            name: name && /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(name) ? name : "illustration.png"
-          });
-          return;
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeActive = false;
+      doc.addEventListener("pointerdown", (event: PointerEvent) => {
+        swipeStartX = event.clientX;
+        swipeStartY = event.clientY;
+        swipeActive = true;
+      }, { passive: true });
+      doc.addEventListener("pointerup", (event: PointerEvent) => {
+        if (!swipeActive) return;
+        swipeActive = false;
+        if (this.flow !== "paginated") return;
+        const selected = doc.getSelection?.()?.toString().trim() || "";
+        if (selected) return;
+        const dx = event.clientX - swipeStartX;
+        const dy = event.clientY - swipeStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          void (dx < 0 ? this.next() : this.prev());
         }
-        const embeddedImage = target.querySelector("image");
-        const embeddedHref = embeddedImage?.getAttribute("href") || embeddedImage?.getAttribute("xlink:href");
-        if (embeddedHref) {
-          const candidate = embeddedHref.split("/").pop()?.split("?")[0];
-          this.host?.onImage?.({
-            src: new URL(embeddedHref, doc.baseURI).href,
-            name: candidate && /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(candidate) ? candidate : "illustration.png"
-          });
-          return;
-        }
-        const svg = new XMLSerializer().serializeToString(target);
-        this.host?.onImage?.({
-          src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
-          name: "illustration.svg"
-        });
-      };
-      doc.addEventListener("pointerdown", previewImage, { capture: true });
-      doc.addEventListener("click", previewImage, { capture: true });
+      }, { passive: true });
+      doc.addEventListener("pointercancel", () => { swipeActive = false; }, { passive: true });
       // Pointer events cover real mouse/touch input. Keep a click listener as
       // well because some embedded-document implementations synthesize click
       // without exposing the pointerdown event to the parent document.

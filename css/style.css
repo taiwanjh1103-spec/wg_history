@@ -1,7 +1,7 @@
 /* 六七十年代历史资料 — 纸本馆藏目录样式 */
 :root {
-  --bg: #f7f1e7;
-  --bg-subtle: #efe7da;
+  --bg: #f4f2ec;
+  --bg-subtle: #ebe8e0;
   --surface: #fffcf7;
   --surface-hover: #fffaf2;
   --surface-alt: #f1e6d5;
@@ -29,10 +29,7 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background:
-    radial-gradient(circle at 15% 0%, rgba(255, 252, 245, 0.85), transparent 45%),
-    radial-gradient(circle at 85% 10%, rgba(235, 222, 202, 0.45), transparent 40%),
-    var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
   line-height: 1.65;

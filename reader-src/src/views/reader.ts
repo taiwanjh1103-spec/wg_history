@@ -41,6 +41,7 @@ export class ReaderView {
   private destroyed = false;
   private pendingProgress?: { locator: Locator; progress: number };
   private progressTimer?: number;
+  private navFlashTimer?: number;
   private keyHandler = (event: KeyboardEvent) => {
     if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); void this.engine?.next(); }
     if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); void this.engine?.prev(); }
@@ -67,8 +68,8 @@ export class ReaderView {
         surface,
         onMetadata: (metadata) => { this.metadata = metadata; this.updateMetadata(metadata); },
         onLocation: (locator, progress) => this.onLocation(locator, progress),
-        onImage: (image) => this.openImagePreview(image),
-        onInteraction: () => this.closeDrawers(),
+        onImage: () => {},
+        onInteraction: () => { this.closeDrawers(); this.flashPageZones(); },
         onError: (error) => this.showError(error)
       };
       await this.engine.open(this.book.url ? { kind: "url", url: this.book.url, name: this.book.name } : sourceFromRecord(this.book), host);
@@ -133,8 +134,8 @@ export class ReaderView {
   }
 
   private bindControls(): void {
-    const prev = () => void this.engine?.prev();
-    const next = () => void this.engine?.next();
+    const prev = () => { this.flashPageZones(); void this.engine?.prev(); };
+    const next = () => { this.flashPageZones(); void this.engine?.next(); };
     this.root.querySelector("#page-zone-prev")?.addEventListener("click", prev);
     this.root.querySelector("#page-zone-next")?.addEventListener("click", next);
     this.root.querySelector("#chapter-button")?.addEventListener("click", () => this.toggleDrawer("chapter-panel"));
@@ -191,15 +192,18 @@ export class ReaderView {
     return this.root.querySelector("#image-preview.open") !== null;
   }
 
-  private openImagePreview(image: { src: string; name?: string }): void {
-    const overlay = this.root.querySelector<HTMLElement>("#image-preview");
-    const preview = this.root.querySelector<HTMLImageElement>("#image-preview-image");
-    if (!overlay || !preview || !image.src) return;
-    preview.src = image.src;
-    preview.alt = image.name || "图片预览";
-    overlay.classList.add("open");
-    overlay.setAttribute("aria-hidden", "false");
+  private flashPageZones(): void {
+    const shell = this.root.querySelector(".reader-shell");
+    if (!shell) return;
+    shell.classList.add("nav-flash");
+    window.clearTimeout(this.navFlashTimer);
+    this.navFlashTimer = window.setTimeout(() => {
+      this.navFlashTimer = undefined;
+      shell.classList.remove("nav-flash");
+    }, 700);
   }
+
+  private openImagePreview(_image: { src: string; name?: string }): void {}
 
   private closeImagePreview(): void {
     const overlay = this.root.querySelector<HTMLElement>("#image-preview");
@@ -401,6 +405,8 @@ export class ReaderView {
     this.destroyed = true;
     window.clearTimeout(this.progressTimer);
     this.progressTimer = undefined;
+    window.clearTimeout(this.navFlashTimer);
+    this.navFlashTimer = undefined;
     const pending = this.pendingProgress;
     this.pendingProgress = undefined;
     if (pending) void updateProgress(this.book.id, pending.locator, pending.progress);
