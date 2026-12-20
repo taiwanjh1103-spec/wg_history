@@ -281,7 +281,7 @@ export class EpubEngine implements ReaderEngine {
   }
 
   setFontSize(percent: number): void { this.fontSize = percent; this.rendition?.themes?.fontSize(`${percent}%`); }
-  setFontFamily(font: ReaderFont): void { this.fontFamily = font; this.applyContentStyle(); }
+  setFontFamily(font: ReaderFont): void { this.fontFamily = font; this.applyAllDocuments(); }
   setTheme(theme: ReaderTheme): void {
     this.theme = theme;
     this.applyAllDocuments();

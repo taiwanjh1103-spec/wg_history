@@ -44,7 +44,7 @@
   </header>
   <iframe id="readerFrame" title="在线阅读器" allow="fullscreen"></iframe>
   <script>
-    const READER_ORIGIN = "https://taiwanjh1103-spec.github.io/epubjs/";
+    const READER_ORIGIN = "./reader/";
     const params = new URLSearchParams(location.search);
     const fileUrl = params.get("url") || "";
     const name = params.get("name") || "文档";
