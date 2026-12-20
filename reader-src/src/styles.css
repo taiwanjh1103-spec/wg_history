@@ -377,35 +377,38 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
 .reader-shell .chapter-panel .chapter-item.active { background: rgba(123,44,44,.1); color: var(--accent); }
 .reader-shell .chapter-panel .chapter-item.active b { color: var(--accent); font-weight: 600; }
 
-/* === wg_history: 非遮挡单行极简底栏 === */
-html, body, #app {
-  height: 100% !important;
-}
+/* === wg_history: 非遮挡单行极简底栏（绝对定位分区，杜绝高度塌陷） === */
 .reader-shell {
-  display: flex !important;
-  flex-direction: column !important;
-  position: relative !important;
+  position: fixed !important;
+  inset: 0 !important;
   width: 100% !important;
-  height: 100dvh !important;
+  height: auto !important;
+  display: block !important;
   overflow: hidden !important;
   background: #f4f2ec !important;
 }
 .reader-shell .reader-main {
-  position: relative !important;
-  inset: auto !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(38px + env(safe-area-inset-bottom, 0px)) !important;
   width: 100% !important;
+  height: auto !important;
   display: flex !important;
   overflow: hidden !important;
 }
 .reader-shell .reader-stage,
 .reader-shell.chrome-hidden .reader-stage,
 .reader-shell .reader-main.toc-pinned .reader-stage {
+  position: relative !important;
   flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
   min-width: 0 !important;
   min-height: 0 !important;
   padding: 6px 8px !important;
+  box-sizing: border-box !important;
 }
 .reader-shell .reader-surface {
   width: 100% !important;
@@ -414,138 +417,147 @@ html, body, #app {
   border-radius: 6px !important;
   box-shadow: 0 1px 4px rgba(27, 22, 19, 0.06) !important;
 }
-.reader-bottombar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 38px;
-  padding: 0 8px env(safe-area-inset-bottom, 0px);
-  background: #f8f6f1;
-  border-top: 1px solid #ddd6ca;
-  z-index: 25;
-  user-select: none;
+.reader-shell .reader-bottombar {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: calc(38px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 0 8px env(safe-area-inset-bottom, 0px) !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  background: #f8f6f1 !important;
+  border-top: 1px solid #ddd6ca !important;
+  z-index: 40 !important;
+  user-select: none !important;
 }
-.reader-bar-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  flex: 1 1 auto;
+.reader-shell .reader-bar-center {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
 }
-.reader-bar-nav {
-  flex: 0 0 auto;
-  width: 38px;
-  height: 32px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  color: #3a322c;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
+.reader-shell .reader-bar-nav {
+  flex: 0 0 auto !important;
+  width: 38px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  color: #3a322c !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
 }
-.reader-bar-nav:disabled {
-  opacity: 0.25;
-  cursor: default;
-  pointer-events: none;
+.reader-shell .reader-bar-nav:disabled {
+  opacity: 0.25 !important;
+  cursor: default !important;
+  pointer-events: none !important;
 }
-.reader-bar-page {
-  height: 28px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 58vw;
-  overflow: hidden;
-  background: #f0ece4;
-  border: 1px solid #dfd8cc;
-  border-radius: 6px;
-  color: #3a322c;
-  font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
+.reader-shell .reader-bar-page {
+  height: 26px !important;
+  padding: 0 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  max-width: 58vw !important;
+  overflow: hidden !important;
+  background: #f0ece4 !important;
+  border: 1px solid #dfd8cc !important;
+  border-radius: 6px !important;
+  color: #3a322c !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
 }
-.reader-bar-page span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.reader-shell .reader-bar-page span {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
-.reader-bar-page small {
-  color: #70655a;
-  font-size: 11px;
+.reader-shell .reader-bar-page small {
+  color: #70655a !important;
+  font-size: 11px !important;
 }
-.reader-bar-btn {
-  flex: 0 0 auto;
-  height: 28px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 1px solid #dfd8cc;
-  border-radius: 6px;
-  color: #3a322c;
-  font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
+.reader-shell .reader-bar-btn {
+  flex: 0 0 auto !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: 1px solid #dfd8cc !important;
+  border-radius: 6px !important;
+  color: #3a322c !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
 }
 @media (hover: hover) and (pointer: fine) {
-  .reader-bar-nav:not(:disabled):hover,
-  .reader-bar-page:hover,
-  .reader-bar-btn:hover {
-    color: #7a2626;
-    border-color: #7a2626;
-    background: #fffcf7;
+  .reader-shell .reader-bar-nav:not(:disabled):hover,
+  .reader-shell .reader-bar-page:hover,
+  .reader-shell .reader-bar-btn:hover {
+    color: #7a2626 !important;
+    border-color: #7a2626 !important;
+    background: #fffcf7 !important;
   }
 }
-.reader-bar-nav:active,
-.reader-bar-page:active,
-.reader-bar-btn:active {
-  background: #eae4d8;
+.reader-shell .reader-bar-nav:active,
+.reader-shell .reader-bar-page:active,
+.reader-shell .reader-bar-btn:active {
+  background: #eae4d8 !important;
 }
 .reader-shell .reader-drawer {
+  position: fixed !important;
   inset: auto 12px calc(44px + env(safe-area-inset-bottom, 0px)) auto !important;
   max-height: min(62dvh, 520px) !important;
+  z-index: 50 !important;
 }
 @media (max-width: 760px) {
+  .reader-shell .reader-main {
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
+  }
   .reader-shell .reader-stage,
   .reader-shell.chrome-hidden .reader-stage,
   .reader-shell .reader-main.toc-pinned .reader-stage {
     padding: 4px !important;
   }
-  .reader-bottombar {
-    min-height: 36px;
-    padding: 0 4px env(safe-area-inset-bottom, 0px);
-    gap: 2px;
+  .reader-shell .reader-bottombar {
+    height: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 0 4px env(safe-area-inset-bottom, 0px) !important;
+    gap: 2px !important;
   }
-  .reader-bar-center {
-    gap: 4px;
+  .reader-shell .reader-bar-center {
+    gap: 4px !important;
   }
-  .reader-bar-nav {
-    width: 34px;
-    height: 30px;
-    font-size: 19px;
+  .reader-shell .reader-bar-nav {
+    width: 34px !important;
+    height: 28px !important;
+    font-size: 19px !important;
   }
-  .reader-bar-page {
-    height: 26px;
-    padding: 0 8px;
-    font-size: 11px;
-    gap: 4px;
+  .reader-shell .reader-bar-page {
+    height: 24px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
   }
-  .reader-bar-page small {
-    font-size: 10px;
+  .reader-shell .reader-bar-page small {
+    font-size: 10px !important;
   }
-  .reader-bar-btn {
-    height: 26px;
-    padding: 0 8px;
-    font-size: 11px;
+  .reader-shell .reader-bar-btn {
+    height: 24px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
   }
   .reader-shell .reader-drawer {
     inset: auto 8px calc(42px + env(safe-area-inset-bottom, 0px)) 8px !important;
