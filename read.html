@@ -59,14 +59,16 @@
       font-weight: 400; color: var(--muted); font-size: 0.86rem; margin-left: 6px;
     }
     .expand-fab {
-      position: fixed; top: 10px; right: 12px; z-index: 30;
-      display: none; padding: 5px 11px; font-size: 0.8rem; font-family: inherit;
-      color: var(--primary); background: rgba(255, 252, 247, 0.88);
+      position: fixed; top: 8px; right: 10px; z-index: 40;
+      display: none; align-items: center; justify-content: center;
+      width: 28px; height: 28px; padding: 0; font-size: 0.85rem; line-height: 1; font-family: inherit;
+      color: var(--primary); background: rgba(255, 252, 247, 0.9);
       border: 1px solid var(--border-strong); border-radius: 999px;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      cursor: pointer; box-shadow: 0 2px 8px rgba(27, 22, 19, 0.12);
+      cursor: pointer; opacity: 0.15;
+      transition: opacity 0.18s ease, background 0.18s ease;
     }
-    body.bar-collapsed .expand-fab { display: inline-flex; align-items: center; }
+    .expand-fab:hover, .expand-fab:active, .expand-fab:focus-visible { opacity: 0.92; }
+    body.bar-collapsed .expand-fab { display: inline-flex; }
     iframe {
       width: 100%; height: calc(100% - 48px); border: 0; background: var(--bg);
       transition: height 0.2s ease;
@@ -116,14 +118,6 @@
       .topbar .title-author { display: none; }
     }
   </style>
-<!-- Google tag (gtag.js) start-->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TMWTX22H"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-  <!-- Google tag (gtag.js)end -->
 </head>
 <body>
   <header class="topbar" id="topbar">
@@ -135,7 +129,7 @@
       <button type="button" class="bar-btn" id="collapseBtn" title="收起顶栏">收起</button>
     </div>
   </header>
-  <button type="button" class="expand-fab" id="expandBtn">展开顶栏</button>
+  <button type="button" class="expand-fab" id="expandBtn" aria-label="展开顶栏" title="展开顶栏">∨</button>
   <iframe id="readerFrame" title="在线阅读器" allow="fullscreen"></iframe>
 
   <div class="modal-backdrop" id="feedbackModal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
@@ -204,12 +198,16 @@
       document.getElementById("downloadLink").style.display = "none";
     }
 
-    // 收起 / 展开顶栏
-    document.getElementById("collapseBtn").addEventListener("click", () => {
+    // 收起 / 展开顶栏（点击后移开焦点，避免截走键盘方向键）
+    const collapseBtn = document.getElementById("collapseBtn");
+    const expandBtn = document.getElementById("expandBtn");
+    collapseBtn.addEventListener("click", () => {
       document.body.classList.add("bar-collapsed");
+      collapseBtn.blur();
     });
-    document.getElementById("expandBtn").addEventListener("click", () => {
+    expandBtn.addEventListener("click", () => {
       document.body.classList.remove("bar-collapsed");
+      expandBtn.blur();
     });
 
     // 反馈弹窗
@@ -249,11 +247,19 @@
       window.open(url, "_blank", "noopener");
       closeModal();
     });
-    // 接收阅读器沉浸阅读状态，同步收起／呼出顶部栏
-    window.addEventListener("message", (event) => {
-      if (event.origin !== window.location.origin) return;
-      if (event.data && event.data.type === "wg-immersive") {
-        document.body.classList.toggle("is-immersive", !!event.data.active);
+    // 外层窗口收到方向键时转发给阅读器 iframe，避免焦点在外层时翻页失效
+    window.addEventListener("keydown", (event) => {
+      const target = event.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (document.getElementById("feedbackModal").classList.contains("open")) {
+        if (event.key === "Escape") closeModal();
+        return;
+      }
+      if (["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Escape"].includes(event.key)) {
+        event.preventDefault();
+        if (event.repeat) return;
+        const frame = document.getElementById("readerFrame");
+        frame?.contentWindow?.postMessage({ type: "wg-key", key: event.key }, window.location.origin);
       }
     });
   </script>

@@ -48,16 +48,48 @@ export class ReaderView {
   private destroyed = false;
   private pendingProgress?: { locator: Locator; progress: number };
   private progressTimer?: number;
+  private isTurning = false;
+  private lastOverlayClosedAt = 0;
   private keyHandler = (event: KeyboardEvent) => {
+    const target = event.target as HTMLElement | null;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
     if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === "ArrowLeft" || event.key === "PageUp") {
       event.preventDefault();
+      if (event.repeat) return;
     }
     this.handleKey(event.key);
   };
+  private parentMessageHandler = (event: MessageEvent) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data && event.data.type === "wg-key" && typeof event.data.key === "string") {
+      this.handleKey(event.data.key);
+    }
+  };
+
+  private turnPage(direction: "next" | "prev"): void {
+    if (this.isTurning || !this.engine) return;
+    this.isTurning = true;
+    const safetyTimer = window.setTimeout(() => { this.isTurning = false; }, 650);
+    const task = direction === "next" ? this.engine.next() : this.engine.prev();
+    void Promise.resolve(task).finally(() => {
+      window.clearTimeout(safetyTimer);
+      this.isTurning = false;
+    });
+  }
+
+  private hasOpenOverlay(): boolean {
+    return !!this.root.querySelector(".reader-drawer.open") || this.isFootnoteOpen() || this.isImagePreviewOpen();
+  }
+
+  private handleEdgeTap(direction: "prev" | "next"): void {
+    // 若任何选单/目录/显示面板/脚注弹窗/图片预览打开中，或刚因点击被关闭，绝不触发翻页
+    if (this.hasOpenOverlay() || Date.now() - this.lastOverlayClosedAt < 300) return;
+    this.turnPage(direction);
+  }
 
   private handleKey(key: string): void {
-    if (key === "ArrowRight" || key === "PageDown") { void this.engine?.next(); }
-    if (key === "ArrowLeft" || key === "PageUp") { void this.engine?.prev(); }
+    if (key === "ArrowRight" || key === "PageDown") { this.turnPage("next"); }
+    if (key === "ArrowLeft" || key === "PageUp") { this.turnPage("prev"); }
     if (key === "Escape") {
       if (this.isFootnoteOpen()) this.closeFootnote();
       else if (this.isImagePreviewOpen()) this.closeImagePreview();
@@ -70,6 +102,7 @@ export class ReaderView {
   async mount(): Promise<void> {
     this.render();
     window.addEventListener("keydown", this.keyHandler);
+    window.addEventListener("message", this.parentMessageHandler);
     this.bindControls();
     const surface = this.root.querySelector<HTMLElement>("#reader-surface");
     if (!surface) return;
@@ -83,8 +116,9 @@ export class ReaderView {
         onMetadata: (metadata) => { this.metadata = metadata; this.updateMetadata(metadata); },
         onLocation: (locator, progress) => this.onLocation(locator, progress),
         onImage: () => {},
-        onInteraction: () => this.closeDrawers(),
-        onCenterTap: () => this.toggleImmersive(),
+        onInteraction: () => { if (this.hasOpenOverlay()) this.lastOverlayClosedAt = Date.now(); this.closeDrawers(); },
+        onCenterTap: () => this.closeDrawers(),
+        onEdgeTap: (dir) => this.handleEdgeTap(dir),
         onFootnote: (note) => this.openFootnote(note.label, note.text),
         onKey: (key) => this.handleKey(key),
         onError: (error) => this.showError(error)
@@ -463,7 +497,7 @@ export class ReaderView {
     if (pending) void updateProgress(this.book.id, pending.locator, pending.progress);
     this.closeImagePreview();
     window.removeEventListener("keydown", this.keyHandler);
-    try { window.parent?.postMessage({ type: "wg-immersive", active: false }, window.location.origin); } catch {}
+    window.removeEventListener("message", this.parentMessageHandler);
     this.engine?.destroy();
     this.engine = undefined;
   }

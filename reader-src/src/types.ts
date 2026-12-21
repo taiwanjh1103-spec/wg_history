@@ -54,6 +54,7 @@ export interface ReaderHost {
   onImage?(image: { src: string; name?: string }): void;
   onInteraction?(): void;
   onCenterTap?(): void;
+  onEdgeTap?(direction: "prev" | "next"): void;
   onFootnote?(note: { label: string; text: string }): void;
   onKey?(key: string): void;
   onError(error: unknown): void;

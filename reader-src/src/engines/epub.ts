@@ -797,6 +797,16 @@ export class EpubEngine implements ReaderEngine {
         if (Date.now() - lastSwipeAt < 320) return;
         const viewW = doc.defaultView?.innerWidth || window.innerWidth || 1;
         const relX = event.clientX / viewW;
+        if (this.flow === "paginated") {
+          if (relX >= 0.75) {
+            this.host?.onEdgeTap?.("next");
+            return;
+          }
+          if (relX <= 0.25) {
+            this.host?.onEdgeTap?.("prev");
+            return;
+          }
+        }
         if (relX >= 0.22 && relX <= 0.78) {
           this.host?.onCenterTap?.();
         }
@@ -805,6 +815,7 @@ export class EpubEngine implements ReaderEngine {
         notifyInteraction();
         if (["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Escape"].includes(event.key)) {
           event.preventDefault();
+          if (event.repeat) return;
           this.host?.onKey?.(event.key);
         }
       });

@@ -592,8 +592,3 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
 
 /* 手机端沉浸阅读模式：点击屏幕中央隐藏／呼出底栏 */
 .reader-bottombar { transition: transform .22s ease, opacity .22s ease; }
-.reader-shell.is-immersive .reader-bottombar {
-  transform: translateY(110%);
-  opacity: 0;
-  pointer-events: none;
-}
