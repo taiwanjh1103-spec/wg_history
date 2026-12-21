@@ -795,8 +795,11 @@ export class EpubEngine implements ReaderEngine {
         const selected = doc.getSelection?.()?.toString().trim() || "";
         if (selected) return;
         if (Date.now() - lastSwipeAt < 320) return;
-        const viewW = doc.defaultView?.innerWidth || window.innerWidth || 1;
-        const relX = event.clientX / viewW;
+        const frameEl = doc.defaultView?.frameElement as HTMLElement | null;
+        const frameLeft = frameEl ? frameEl.getBoundingClientRect().left : 0;
+        const viewW = window.innerWidth || 1;
+        const viewportX = frameEl ? (frameLeft + event.clientX) : (event.clientX % viewW);
+        const relX = viewportX / viewW;
         if (this.flow === "paginated") {
           if (relX >= 0.75) {
             this.host?.onEdgeTap?.("next");
