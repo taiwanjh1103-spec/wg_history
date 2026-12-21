@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 21:04",
+  "updated_at": "2026-12-21 21:23",
   "books": [
     {
       "id": "1ae552621e",
@@ -12,6 +12,7 @@
       "filename": "Guan Yu Shang Hai Wen Ge ----Du - Xie Chang Ming.epub",
       "description": "",
       "cover_url": "./data/covers/1ae552621e.jpg",
+      "cover_thumb": "./data/covers/thumbs/1ae552621e.webp",
       "download_url": "books/Guan%20Yu%20Shang%20Hai%20Wen%20Ge%20----Du%20-%20Xie%20Chang%20Ming.epub",
       "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Guan%20Yu%20Shang%20Hai%20Wen%20Ge%20----Du%20-%20Xie%20Chang%20Ming.epub"
     },
@@ -28,6 +29,7 @@
       "filename": "Shi Nian Fei Meng ----Huang Jin - Huang Jin Hai.epub",
       "description": "",
       "cover_url": "./data/covers/2d95933c5f.jpeg",
+      "cover_thumb": "./data/covers/thumbs/2d95933c5f.webp",
       "download_url": "books/Shi%20Nian%20Fei%20Meng%20----Huang%20Jin%20-%20Huang%20Jin%20Hai.epub",
       "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Shi%20Nian%20Fei%20Meng%20----Huang%20Jin%20-%20Huang%20Jin%20Hai.epub"
     },
@@ -44,6 +46,7 @@
       "filename": "Hui Gu Yu Zhan Wang ----Yi Ke _ - Dong Xue Cheng.epub",
       "description": "",
       "cover_url": "./data/covers/4581502ed5.jpeg",
+      "cover_thumb": "./data/covers/thumbs/4581502ed5.webp",
       "download_url": "books/Hui%20Gu%20Yu%20Zhan%20Wang%20----Yi%20Ke%20_%20-%20Dong%20Xue%20Cheng.epub",
       "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Hui%20Gu%20Yu%20Zhan%20Wang%20----Yi%20Ke%20_%20-%20Dong%20Xue%20Cheng.epub"
     },
@@ -60,6 +63,7 @@
       "filename": "Ge Ming Zao Fan Nian Dai _Shang - Li Xun.epub",
       "description": "",
       "cover_url": "./data/covers/386d4fc5b9.jpeg",
+      "cover_thumb": "./data/covers/thumbs/386d4fc5b9.webp",
       "download_url": "books/Ge%20Ming%20Zao%20Fan%20Nian%20Dai%20_Shang%20-%20Li%20Xun.epub",
       "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Ge%20Ming%20Zao%20Fan%20Nian%20Dai%20_Shang%20-%20Li%20Xun.epub"
     }
