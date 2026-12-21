@@ -49,7 +49,6 @@ export class ReaderView {
   private pendingProgress?: { locator: Locator; progress: number };
   private progressTimer?: number;
   private isTurning = false;
-  private lastOverlayClosedAt = 0;
   private keyHandler = (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null;
     if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
@@ -75,16 +74,6 @@ export class ReaderView {
       window.clearTimeout(safetyTimer);
       this.isTurning = false;
     });
-  }
-
-  private hasOpenOverlay(): boolean {
-    return !!this.root.querySelector(".reader-drawer.open") || this.isFootnoteOpen() || this.isImagePreviewOpen();
-  }
-
-  private handleEdgeTap(direction: "prev" | "next"): void {
-    // 若任何选单/目录/显示面板/脚注弹窗/图片预览打开中，或刚因点击被关闭，绝不触发翻页
-    if (this.hasOpenOverlay() || Date.now() - this.lastOverlayClosedAt < 300) return;
-    this.turnPage(direction);
   }
 
   private handleKey(key: string): void {
@@ -116,9 +105,8 @@ export class ReaderView {
         onMetadata: (metadata) => { this.metadata = metadata; this.updateMetadata(metadata); },
         onLocation: (locator, progress) => this.onLocation(locator, progress),
         onImage: () => {},
-        onInteraction: () => { if (this.hasOpenOverlay()) this.lastOverlayClosedAt = Date.now(); this.closeDrawers(); },
+        onInteraction: () => this.closeDrawers(),
         onCenterTap: () => this.closeDrawers(),
-        onEdgeTap: (dir) => this.handleEdgeTap(dir),
         onFootnote: (note) => this.openFootnote(note.label, note.text),
         onKey: (key) => this.handleKey(key),
         onError: (error) => this.showError(error)
