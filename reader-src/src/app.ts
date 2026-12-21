@@ -39,7 +39,6 @@ export class ArchiveApp {
     const token = ++this.renderToken;
     if (route.name !== "reader") this.destroyReader();
     if (route.name === "library") { await renderLibrary(this.root); return; }
-    if (route.name === "import") { await renderLibrary(this.root); return; }
     if (route.name === "settings") {
       renderSettings(this.root, this.preferences, () => applyPreferences(this.preferences));
       return;

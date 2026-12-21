@@ -564,3 +564,5 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
     width: auto !important;
   }
 }
+
+#reader-counter { display: inline-block; max-width: 28ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }

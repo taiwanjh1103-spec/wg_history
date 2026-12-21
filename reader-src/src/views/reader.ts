@@ -14,10 +14,17 @@ async function makeEngine(format: BookFormat): Promise<ReaderEngine> {
 }
 
 function locatorLabel(locator: Locator, metadata?: BookMetadata, flow?: ReaderFlow): string {
+  const chapterLabel = locator.href
+    ? metadata?.chapters?.find((c) => c.href.split("#")[0] === locator.href!.split("#")[0])?.label
+    : undefined;
+  const pct = typeof locator.percent === "number" && Number.isFinite(locator.percent)
+    ? `${Math.round(locator.percent * 100)}%`
+    : "";
+  if (chapterLabel) {
+    return pct ? `${chapterLabel} · ${pct}` : chapterLabel;
+  }
   if (locator.kind === "epub" && flow === "scrolled") {
-    // Continuous EPUB locations are section-based, so displayed.page/total
-    // can legitimately look like "2 / 1" when crossing a spine item.
-    return "连续阅读";
+    return pct ? `连续阅读 · ${pct}` : "连续阅读";
   }
   if (locator.kind === "pdf" && flow === "scrolled" && locator.page && locator.total) {
     return `连续阅读 · 第 ${locator.page} / ${locator.total} 页`;
@@ -26,7 +33,7 @@ function locatorLabel(locator: Locator, metadata?: BookMetadata, flow?: ReaderFl
     const total = locator.total || metadata?.total;
     return total ? `第 ${locator.page} / ${total} 页` : `第 ${locator.page} 页`;
   }
-  if (typeof locator.percent === "number") return `已读 ${Math.round(locator.percent * 100)}%`;
+  if (pct) return `已读 ${pct}`;
   return "阅读中";
 }
 
@@ -116,7 +123,7 @@ export class ReaderView {
         <div class="reader-bar-center">
           <button class="reader-bar-page" id="reader-page-button" title="页码与跳转"><span id="reader-counter">载入中…</span><small id="reader-percent">${this.book.format === "epub" ? "计算中" : "0%"}</small></button>
           <button class="reader-bar-btn" id="chapter-button" aria-label="目录" title="目录">目录</button>
-          <button class="reader-bar-btn" id="appearance-button" aria-label="阅读显示" title="阅读显示">显示</button>
+          <button class="reader-bar-btn" id="appearance-button" aria-label="阅读显示" title="阅读显示">显示</button><button class="reader-bar-btn" id="reader-feedback-btn" aria-label="勘误反馈" title="勘误反馈">反馈</button>
         </div>
         <button class="reader-bar-nav" id="page-zone-next" aria-label="下一页" title="下一页">›</button>
       </footer>

@@ -51,7 +51,7 @@ export function loadPreferences(): ReaderPreferences {
     fontFamily: rawFont && validFonts.has(rawFont) ? rawFont : "serif",
     fontSize: Number.isFinite(storedFontSize) ? Math.max(50, Math.min(200, storedFontSize)) : 105,
     spread: storedSpread === "double" ? "double" : "single",
-    flow: storedFlow === "scrolled" ? "scrolled" : "paginated",
+    flow: storedFlow === "paginated" ? "paginated" : "scrolled",
     lineHeight: Number.isFinite(storedLineHeight) ? Math.max(1.35, Math.min(2.4, storedLineHeight)) : 1.9,
     imageFit: storedImageFit === "width" || storedImageFit === "original" ? storedImageFit : "contain",
     scrollZoom: Number.isFinite(storedScrollZoom) ? Math.max(30, Math.min(100, storedScrollZoom)) : 90,

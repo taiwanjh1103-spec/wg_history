@@ -236,7 +236,7 @@
       author: params.get("author") || "ALL",
       q: params.get("q") || "",
       sort: params.get("sort") === "author" ? "author" : "title",
-      view: params.get("view") === "grid" ? "grid" : "list",
+      view: params.get("view") === "list" ? "list" : "grid",
     };
 
     if (searchInput && state.q) searchInput.value = state.q;
@@ -474,7 +474,7 @@
         <div class="detail-info">
           <h1>${esc(book.title)}</h1>
           <table class="detail-table">
-            <tr><th>作者</th><td>${esc(book.author)}</td></tr>
+            <tr><th>作者</th><td>${book.author && book.author !== "—" ? `<a class="region-link" href="./index.html?author=${encodeURIComponent(book.author)}">${esc(book.author)}</a>` : "—"}</td></tr>
             <tr><th>地区</th><td>${regionCell}</td></tr>
             <tr><th>格式</th><td>${esc(formatSummary)}</td></tr>
           </table>
