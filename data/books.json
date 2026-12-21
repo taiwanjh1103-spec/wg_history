@@ -1,14 +1,12 @@
 {
-  "updated_at": "2026-12-21 20:54",
+  "updated_at": "2026-12-21 20:59",
   "books": [
     {
       "id": "1ae552621e",
       "title": "关于上海文革——读李逊《革命造反年代》有感",
       "author": "叶昌明",
-      "region": "上海",
-      "regions": [
-        "上海"
-      ],
+      "region": "",
+      "regions": [],
       "format": "EPUB",
       "size": "898.1 KB",
       "filename": "Guan Yu Shang Hai Wen Ge ----Du - Xie Chang Ming.epub",
