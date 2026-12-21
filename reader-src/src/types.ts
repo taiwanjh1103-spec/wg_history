@@ -53,6 +53,9 @@ export interface ReaderHost {
   onLocation(locator: Locator, progress?: number): void;
   onImage?(image: { src: string; name?: string }): void;
   onInteraction?(): void;
+  onCenterTap?(): void;
+  onFootnote?(note: { label: string; text: string }): void;
+  onKey?(key: string): void;
   onError(error: unknown): void;
 }
 

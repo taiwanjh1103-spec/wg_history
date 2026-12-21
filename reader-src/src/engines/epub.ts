@@ -727,8 +727,52 @@ export class EpubEngine implements ReaderEngine {
       // well because some embedded-document implementations synthesize click
       // without exposing the pointerdown event to the parent document.
       doc.addEventListener("pointerdown", notifyInteraction, { passive: true });
-      doc.addEventListener("click", notifyInteraction, { passive: true });
-      doc.addEventListener("keydown", notifyInteraction, { passive: true });
+      doc.addEventListener("click", (event: MouseEvent) => {
+        notifyInteraction();
+        const target = event.target instanceof Element ? event.target : null;
+        // 弹窗式脚注拦截
+        const link = target?.closest<HTMLAnchorElement>("a[href]");
+        if (link) {
+          const href = link.getAttribute("href") || "";
+          const hashIdx = href.indexOf("#");
+          const isFootnote = link.matches('a[role="doc-noteref"], a.noteref, a.duokan-footnote, a[epub\\:type~="noteref"]')
+            || (!!link.closest("sup") && hashIdx >= 0)
+            || /#(fn|note|footnote|n\d|ch\d+_n)/i.test(href);
+          if (isFootnote && hashIdx >= 0) {
+            const rawId = href.slice(hashIdx + 1);
+            let noteId = rawId;
+            try { noteId = decodeURIComponent(rawId); } catch {}
+            const sameFile = hashIdx === 0 || href.startsWith("#");
+            const noteEl = sameFile ? doc.getElementById(noteId) : null;
+            const noteText = (noteEl?.textContent || "").replace(/\s+/g, " ").trim();
+            if (noteEl && noteText) {
+              event.preventDefault();
+              event.stopPropagation();
+              const label = (link.textContent || "").trim() || "注释";
+              this.host?.onFootnote?.({ label, text: noteText });
+              return;
+            }
+          }
+          return;
+        }
+        // 忽略图片预览点击与文本选中
+        if (target?.closest("img, svg, button, input, textarea, select")) return;
+        const selected = doc.getSelection?.()?.toString().trim() || "";
+        if (selected) return;
+        if (Date.now() - lastSwipeAt < 320) return;
+        const viewW = doc.defaultView?.innerWidth || window.innerWidth || 1;
+        const relX = event.clientX / viewW;
+        if (relX >= 0.22 && relX <= 0.78) {
+          this.host?.onCenterTap?.();
+        }
+      });
+      doc.addEventListener("keydown", (event: KeyboardEvent) => {
+        notifyInteraction();
+        if (["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Escape"].includes(event.key)) {
+          event.preventDefault();
+          this.host?.onKey?.(event.key);
+        }
+      });
     }
     let style = doc.querySelector<HTMLStyleElement>("#archive-reader-overrides");
     if (!style) {

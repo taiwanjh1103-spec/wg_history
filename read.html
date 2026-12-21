@@ -241,6 +241,13 @@
       window.open(url, "_blank", "noopener");
       closeModal();
     });
+    // 接收阅读器沉浸阅读状态，同步收起／呼出顶部栏
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data && event.data.type === "wg-immersive") {
+        document.body.classList.toggle("is-immersive", !!event.data.active);
+      }
+    });
   </script>
 </body>
 </html>

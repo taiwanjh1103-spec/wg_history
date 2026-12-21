@@ -49,13 +49,21 @@ export class ReaderView {
   private pendingProgress?: { locator: Locator; progress: number };
   private progressTimer?: number;
   private keyHandler = (event: KeyboardEvent) => {
-    if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); void this.engine?.next(); }
-    if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); void this.engine?.prev(); }
-    if (event.key === "Escape") {
-      if (this.isImagePreviewOpen()) this.closeImagePreview();
+    if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === "ArrowLeft" || event.key === "PageUp") {
+      event.preventDefault();
+    }
+    this.handleKey(event.key);
+  };
+
+  private handleKey(key: string): void {
+    if (key === "ArrowRight" || key === "PageDown") { void this.engine?.next(); }
+    if (key === "ArrowLeft" || key === "PageUp") { void this.engine?.prev(); }
+    if (key === "Escape") {
+      if (this.isFootnoteOpen()) this.closeFootnote();
+      else if (this.isImagePreviewOpen()) this.closeImagePreview();
       else this.closeDrawers();
     }
-  };
+  }
 
   constructor(private root: HTMLElement, private book: BookRecord, private preferences: ReaderPreferences, private routeLocator?: Locator) {}
 
@@ -76,6 +84,9 @@ export class ReaderView {
         onLocation: (locator, progress) => this.onLocation(locator, progress),
         onImage: () => {},
         onInteraction: () => this.closeDrawers(),
+        onCenterTap: () => this.toggleImmersive(),
+        onFootnote: (note) => this.openFootnote(note.label, note.text),
+        onKey: (key) => this.handleKey(key),
         onError: (error) => this.showError(error)
       };
       await this.engine.open(this.book.url ? { kind: "url", url: this.book.url, name: this.book.name } : sourceFromRecord(this.book), host);
@@ -131,6 +142,13 @@ export class ReaderView {
         <div class="image-preview-backdrop" data-preview-close></div>
         <img class="image-preview-image" id="image-preview-image" alt="图片预览">
       </div>
+      <div class="footnote-popup" id="footnote-popup" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="footnote-backdrop" data-footnote-close></div>
+        <div class="footnote-sheet">
+          <div class="footnote-header"><strong id="footnote-title">注释</strong><button type="button" class="drawer-close" data-footnote-close aria-label="关闭注释">×</button></div>
+          <p class="footnote-body" id="footnote-body"></p>
+        </div>
+      </div>
     </div>`;
     if (this.book.format === "epub" || this.book.format === "txt") this.root.querySelector(".page-fit-settings")?.classList.add("hidden");
     if (this.book.format !== "epub") this.root.querySelector(".epub-image-settings")?.classList.add("hidden");
@@ -172,6 +190,7 @@ export class ReaderView {
     this.root.querySelectorAll<HTMLButtonElement>("[data-reader-image-fit]").forEach((button) => button.addEventListener("click", () => this.setImageFit(button.dataset.readerImageFit as ImageFit)));
     this.root.querySelector<HTMLInputElement>("#reader-line-height")?.addEventListener("input", (event) => this.setLineHeight(Number((event.target as HTMLInputElement).value)));
     this.bindImagePreview();
+    this.root.querySelectorAll("[data-footnote-close]").forEach((node) => node.addEventListener("click", () => this.closeFootnote()));
     this.root.querySelector("#jump-form")?.addEventListener("submit", (event) => {
       event.preventDefault();
       const page = Number(this.root.querySelector<HTMLInputElement>("#jump-page")?.value);
@@ -399,6 +418,42 @@ export class ReaderView {
     return span.innerHTML;
   }
 
+  private isFootnoteOpen(): boolean {
+    return !!this.root.querySelector("#footnote-popup.open");
+  }
+
+  private openFootnote(label: string, text: string): void {
+    const popup = this.root.querySelector<HTMLElement>("#footnote-popup");
+    const title = this.root.querySelector<HTMLElement>("#footnote-title");
+    const body = this.root.querySelector<HTMLElement>("#footnote-body");
+    if (!popup || !title || !body) return;
+    title.textContent = /^\d+$/.test(label) ? `注释 ${label}` : `注释 ${label}`;
+    body.textContent = text;
+    popup.classList.add("open");
+    popup.setAttribute("aria-hidden", "false");
+  }
+
+  private closeFootnote(): void {
+    const popup = this.root.querySelector<HTMLElement>("#footnote-popup");
+    if (!popup) return;
+    popup.classList.remove("open");
+    popup.setAttribute("aria-hidden", "true");
+  }
+
+  private toggleImmersive(): void {
+    if (this.isFootnoteOpen() || this.isImagePreviewOpen()) return;
+    if (this.root.querySelector(".reader-drawer.open")) {
+      this.closeDrawers();
+      return;
+    }
+    const shell = this.root.querySelector<HTMLElement>(".reader-shell");
+    if (!shell) return;
+    const active = shell.classList.toggle("is-immersive");
+    try {
+      window.parent?.postMessage({ type: "wg-immersive", active }, window.location.origin);
+    } catch {}
+  }
+
   destroy(): void {
     this.destroyed = true;
     window.clearTimeout(this.progressTimer);
@@ -408,6 +463,7 @@ export class ReaderView {
     if (pending) void updateProgress(this.book.id, pending.locator, pending.progress);
     this.closeImagePreview();
     window.removeEventListener("keydown", this.keyHandler);
+    try { window.parent?.postMessage({ type: "wg-immersive", active: false }, window.location.origin); } catch {}
     this.engine?.destroy();
     this.engine = undefined;
   }

@@ -569,3 +569,31 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
 
 /* 分页翻页提示 */
 .flow-hint { margin: 8px 0 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+
+/* 弹窗式脚注（底部浮层） */
+.footnote-popup { position: fixed; inset: 0; z-index: 40; display: none; align-items: flex-end; justify-content: center; }
+.footnote-popup.open { display: flex; }
+.footnote-backdrop { position: absolute; inset: 0; background: rgba(20, 14, 10, 0.32); }
+.footnote-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(680px, 100%);
+  max-height: 55dvh;
+  overflow: auto;
+  padding: 16px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--panel-solid, #fdf6ec);
+  color: var(--ink, #2b2118);
+  border-top: 1px solid var(--line, rgba(123,44,44,.18));
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 36px rgba(0,0,0,.18);
+}
+.footnote-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 14px; color: var(--accent, #7b2c2c); }
+.footnote-body { margin: 0; font-size: 14px; line-height: 1.75; text-align: justify; white-space: pre-wrap; word-break: break-word; }
+
+/* 手机端沉浸阅读模式：点击屏幕中央隐藏／呼出底栏 */
+.reader-bottombar { transition: transform .22s ease, opacity .22s ease; }
+.reader-shell.is-immersive .reader-bottombar {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
