@@ -7,6 +7,7 @@
 生成 data/books.json 与 README.md。
 """
 import hashlib
+import shutil
 import json
 import re
 import subprocess
@@ -23,6 +24,8 @@ REPO_URL = f"https://github.com/{GITHUB_USER}/{REPO_NAME}"
 BOOKS_DIR = Path("books")
 DATA_FILE = Path("data/books.json")
 COVERS_DIR = Path("data/covers")
+THUMBS_DIR = COVERS_DIR / "thumbs"
+THUMB_WIDTH = 480
 README_FILE = Path("README.md")
 SUPPORTED_EXTS = {".epub", ".pdf", ".txt"}
 COVER_EXTS = (".jpg", ".jpeg", ".png", ".webp")
@@ -193,6 +196,31 @@ def extract_pdf_cover(pdf_path: Path, book_id: str) -> str:
     return ""
 
 
+def generate_cover_thumb(cover_url: str, book_id: str) -> str:
+    """使用 cwebp 生成首页用的 WebP 缩略图，保留原图供详情页使用。"""
+    if not cover_url or not shutil.which("cwebp"):
+        return ""
+    try:
+        rel = urllib.parse.unquote(cover_url.removeprefix("./"))
+        src_path = Path(rel)
+        if not src_path.is_file():
+            return ""
+        THUMBS_DIR.mkdir(parents=True, exist_ok=True)
+        out_webp = THUMBS_DIR / f"{book_id}.webp"
+        if out_webp.is_file() and out_webp.stat().st_size > 0 and out_webp.stat().st_mtime >= src_path.stat().st_mtime:
+            return f"./data/covers/thumbs/{out_webp.name}"
+        res = subprocess.run(
+            ["cwebp", "-quiet", "-q", "80", "-resize", str(THUMB_WIDTH), "0", str(src_path), "-o", str(out_webp)],
+            capture_output=True,
+            timeout=20,
+        )
+        if res.returncode == 0 and out_webp.is_file() and out_webp.stat().st_size > 0:
+            return f"./data/covers/thumbs/{out_webp.name}"
+    except Exception:
+        pass
+    return ""
+
+
 def parse_filename_meta(stem: str):
     for sep in ("_", "－", "—"):
         if sep in stem:
@@ -259,6 +287,8 @@ def scan_books(overrides):
         encoded_rel = urllib.parse.quote(rel_path, safe="/")
         file_url = SITE_BASE + encoded_rel
 
+        cover_thumb = generate_cover_thumb(cover_url, book_id)
+
         books.append({
             "id": book_id,
             "title": title,
@@ -270,6 +300,7 @@ def scan_books(overrides):
             "filename": path.name,
             "description": desc or "",
             "cover_url": cover_url,
+            "cover_thumb": cover_thumb,
             "download_url": encoded_rel,
             "file_url": file_url,
         })
@@ -277,6 +308,10 @@ def scan_books(overrides):
     for old_cov in COVERS_DIR.iterdir():
         if old_cov.is_file() and old_cov.stem not in active_ids:
             old_cov.unlink(missing_ok=True)
+    if THUMBS_DIR.is_dir():
+        for old_thumb in THUMBS_DIR.iterdir():
+            if old_thumb.is_file() and old_thumb.stem not in active_ids:
+                old_thumb.unlink(missing_ok=True)
 
     books.sort(key=lambda x: (x["title"], x["format"]))
     return books

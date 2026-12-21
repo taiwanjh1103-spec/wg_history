@@ -27,8 +27,8 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: 安装 PDF 封面提取工具
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - name: 安装 PDF 封面提取与 WebP 缩略图工具
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils webp
 
       - name: 生成书目清单与封面
         run: python3 scripts/build_library.py

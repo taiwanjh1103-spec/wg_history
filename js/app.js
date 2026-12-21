@@ -63,6 +63,7 @@
           regions: itemRegions,
           description: item.description || "",
           cover_url: item.cover_url || "",
+          cover_thumb: item.cover_thumb || "",
           files: [fileEntry],
         });
       } else {
@@ -74,6 +75,7 @@
         if (!entry.description && item.description) entry.description = item.description;
         if ((!entry.cover_url || fileEntry.format === "EPUB") && item.cover_url) {
           entry.cover_url = item.cover_url;
+          entry.cover_thumb = item.cover_thumb || "";
         }
         for (const r of itemRegions) {
           if (!entry.regions.includes(r)) entry.regions.push(r);
@@ -89,9 +91,10 @@
     return grouped;
   }
 
-  function coverHTML(book, cls = "detail-cover") {
-    if (book.cover_url) {
-      return `<div class="${cls}"><img src="${esc(book.cover_url)}" alt="${esc(book.title)}" loading="lazy" /></div>`;
+  function coverHTML(book, cls = "detail-cover", useThumb = false) {
+    const imgSrc = (useThumb && book.cover_thumb) ? book.cover_thumb : book.cover_url;
+    if (imgSrc) {
+      return `<div class="${cls}"><img src="${esc(imgSrc)}" alt="${esc(book.title)}" loading="lazy" /></div>`;
     }
     return `
       <div class="${cls}">
@@ -371,7 +374,7 @@
           return `
             <li class="book-card">
               <a class="book-card-link" href="${href}">
-                ${coverHTML(b, "book-card-cover")}
+                ${coverHTML(b, "book-card-cover", true)}
                 <h2 class="book-card-title">${highlight(b.title, state.q)}</h2>
                 <div class="book-card-author">${highlight(b.author, state.q)}</div>
                 <div class="book-card-tags">${regionBadge}${fmtBadges}</div>
