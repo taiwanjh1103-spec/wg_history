@@ -202,11 +202,26 @@ export class EpubEngine implements ReaderEngine {
       }
       const toc = navigation?.toc || this.book.navigation?.toc || [];
       const chapters: Array<{ label: string; href: string }> = [];
+      const resolveSpineHref = (href: string): string => {
+        const hashIdx = href.indexOf("#");
+        const rawPath = hashIdx >= 0 ? href.slice(0, hashIdx) : href;
+        const fragment = hashIdx >= 0 ? href.slice(hashIdx) : "";
+        let baseName = rawPath.split("/").pop() || rawPath;
+        try { baseName = decodeURIComponent(baseName); } catch { /* ignore */ }
+        const spineItems = (this.book?.spine?.items || []) as Array<{ href?: string }>;
+        const matched = spineItems.find((item) => {
+          if (!item.href) return false;
+          let itemBase = item.href.split("/").pop() || item.href;
+          try { itemBase = decodeURIComponent(itemBase); } catch { /* ignore */ }
+          return item.href === rawPath || item.href.endsWith(rawPath) || itemBase === baseName;
+        });
+        return matched?.href ? `${matched.href}${fragment}` : href;
+      };
       const append = (items: any[], depth = 0): void => {
         for (const item of items || []) {
           if (typeof item?.href === "string" && item.href.trim()) {
             const label = String(item.label || "未命名章节").trim();
-            chapters.push({ label: `${"　".repeat(depth)}${label}`, href: item.href });
+            chapters.push({ label: `${"　".repeat(depth)}${label}`, href: resolveSpineHref(item.href.trim()) });
           }
           append(item?.subitems || item?.children || [], depth + 1);
         }
@@ -277,24 +292,44 @@ export class EpubEngine implements ReaderEngine {
     }
     if (!target || !rendition) return;
     const navigation = this.navigationVersion;
+    const hashIdx = String(target).indexOf("#");
+    const rawPath = hashIdx >= 0 ? String(target).slice(0, hashIdx) : String(target);
+    const fragment = hashIdx >= 0 ? String(target).slice(hashIdx + 1) : "";
     try {
       await rendition.display(target);
     } catch (error) {
-      // Fallback: match spine item by decoded filename when TOC href / CFI fails with "No Section Found"
-      const raw = String(target).split("#")[0];
-      let baseName = raw.split("/").pop() || raw;
+      // Fallback: match spine item by decoded filename while preserving #fragment anchor
+      let baseName = rawPath.split("/").pop() || rawPath;
       try { baseName = decodeURIComponent(baseName); } catch { /* ignore */ }
       const spineItems = (this.book?.spine?.items || []) as Array<{ href?: string }>;
       const matched = spineItems.find((item) => {
         if (!item.href) return false;
         let itemBase = item.href.split("/").pop() || item.href;
         try { itemBase = decodeURIComponent(itemBase); } catch { /* ignore */ }
-        return item.href === raw || item.href.endsWith(raw) || itemBase === baseName;
+        return item.href === rawPath || item.href.endsWith(rawPath) || itemBase === baseName;
       });
-      if (matched?.href && matched.href !== target) {
-        await rendition.display(matched.href);
+      const fallbackTarget = matched?.href
+        ? (fragment ? `${matched.href}#${fragment}` : matched.href)
+        : undefined;
+      if (fallbackTarget && fallbackTarget !== target) {
+        try {
+          await rendition.display(fallbackTarget);
+        } catch {
+          await rendition.display(matched!.href!);
+        }
       } else {
         throw error;
+      }
+    }
+    if (fragment && this.flow === "scrolled" && this.host?.surface) {
+      let decodedId = fragment;
+      try { decodedId = decodeURIComponent(fragment); } catch { /* ignore */ }
+      for (const frame of Array.from(this.host.surface.querySelectorAll<HTMLIFrameElement>("iframe"))) {
+        const el = frame.contentDocument?.getElementById(decodedId);
+        if (el) {
+          el.scrollIntoView({ behavior: "auto", block: "start" });
+          break;
+        }
       }
     }
     if (this.rendition !== rendition || this.destroyed || this.navigationVersion !== navigation) return;
