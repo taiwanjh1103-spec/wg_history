@@ -1,6 +1,22 @@
 {
-  "updated_at": "2026-12-21 00:23",
+  "updated_at": "2026-12-21 16:22",
   "books": [
+    {
+      "id": "1ae552621e",
+      "title": "Guan Yu Shang Hai Wen Ge ----Du - Xie Chang Ming",
+      "author": "叶昌明",
+      "region": "上海",
+      "regions": [
+        "上海"
+      ],
+      "format": "EPUB",
+      "size": "845.0 KB",
+      "filename": "Guan Yu Shang Hai Wen Ge ----Du - Xie Chang Ming.epub",
+      "description": "",
+      "cover_url": "./data/covers/1ae552621e.jpg",
+      "download_url": "books/Guan%20Yu%20Shang%20Hai%20Wen%20Ge%20----Du%20-%20Xie%20Chang%20Ming.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Guan%20Yu%20Shang%20Hai%20Wen%20Ge%20----Du%20-%20Xie%20Chang%20Ming.epub"
+    },
     {
       "id": "2d95933c5f",
       "title": "十年非梦——黄金海回忆录",
