@@ -50,12 +50,13 @@ export class ReaderView {
   private pendingProgress?: { locator: Locator; progress: number };
   private progressTimer?: number;
   private isTurning = false;
+  private lastChapterIndex = -1;
   private keyHandler = (event: KeyboardEvent) => {
     const target = event.target as HTMLElement | null;
     if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
     if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === "ArrowLeft" || event.key === "PageUp") {
       event.preventDefault();
-      if (event.repeat) return;
+      if (event.repeat && this.preferences.flow !== "scrolled") return;
     }
     this.handleKey(event.key);
   };
@@ -67,7 +68,12 @@ export class ReaderView {
   };
 
   private turnPage(direction: "next" | "prev"): void {
-    if (this.isTurning || !this.engine) return;
+    if (!this.engine) return;
+    if (this.preferences.flow === "scrolled") {
+      void (direction === "next" ? this.engine.next() : this.engine.prev());
+      return;
+    }
+    if (this.isTurning) return;
     this.isTurning = true;
     const safetyTimer = window.setTimeout(() => { this.isTurning = false; }, 650);
     const task = direction === "next" ? this.engine.next() : this.engine.prev();
@@ -352,17 +358,30 @@ export class ReaderView {
     try { return decodeURIComponent(base); } catch { return base; }
   }
 
+  private hrefMatches(a: string, b: string): boolean {
+    if (!a || !b) return false;
+    return a === b || a.endsWith(b) || b.endsWith(a);
+  }
+
   private getCurrentChapterIndex(): number {
     const chapters = this.metadata?.chapters;
     if (!chapters?.length) return -1;
     const current = this.normalizeChapterHref(this.latestLocator?.href);
-    if (!current) return -1;
+    if (!current) return this.lastChapterIndex >= 0 && this.lastChapterIndex < chapters.length ? this.lastChapterIndex : -1;
+    if (this.lastChapterIndex >= 0 && this.lastChapterIndex < chapters.length) {
+      const lastHref = this.normalizeChapterHref(chapters[this.lastChapterIndex].href);
+      if (this.hrefMatches(current, lastHref)) return this.lastChapterIndex;
+    }
     const exact = chapters.findIndex((c) => this.normalizeChapterHref(c.href) === current);
-    if (exact >= 0) return exact;
-    return chapters.findIndex((c) => {
-      const ch = this.normalizeChapterHref(c.href);
-      return Boolean(ch) && (current.endsWith(ch) || ch.endsWith(current));
-    });
+    if (exact >= 0) {
+      this.lastChapterIndex = exact;
+      return exact;
+    }
+    const fuzzy = chapters.findIndex((c) => this.hrefMatches(current, this.normalizeChapterHref(c.href)));
+    if (fuzzy >= 0) {
+      this.lastChapterIndex = fuzzy;
+    }
+    return fuzzy;
   }
 
   private jumpChapter(delta: -1 | 1): void {
@@ -370,9 +389,11 @@ export class ReaderView {
     if (!chapters?.length) return;
     const currentIndex = this.getCurrentChapterIndex();
     const targetIndex = currentIndex < 0
-      ? (delta > 0 ? 0 : 0)
+      ? (delta > 0 ? Math.min(chapters.length - 1, 1) : 0)
       : Math.max(0, Math.min(chapters.length - 1, currentIndex + delta));
     if (currentIndex >= 0 && targetIndex === currentIndex) return;
+    this.lastChapterIndex = targetIndex;
+    this.updateNavButtons(this.latestLocator);
     this.navigateTo({ kind: this.book.format, href: chapters[targetIndex].href });
   }
 
@@ -449,7 +470,7 @@ export class ReaderView {
       button.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><b></b>`;
       const label = button.querySelector("b");
       if (label) label.textContent = chapter.label;
-      button.addEventListener("click", () => { this.navigateTo({ kind: "epub", href: chapter.href }); this.closeDrawers(); });
+      button.addEventListener("click", () => { this.lastChapterIndex = index; this.navigateTo({ kind: this.book.format, href: chapter.href }); this.updateNavButtons(this.latestLocator); this.closeDrawers(); });
       list.append(button);
     });
     this.updateNavButtons(this.latestLocator);

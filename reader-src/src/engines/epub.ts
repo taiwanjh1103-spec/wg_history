@@ -233,42 +233,62 @@ export class EpubEngine implements ReaderEngine {
 
   async next(): Promise<void> {
     this.navigationVersion += 1;
-    if (this.flow === "scrolled" && this.scrollSurface(1)) return;
+    if (this.flow === "scrolled") {
+      this.scrollSurface(1);
+      void Promise.resolve(this.rendition?.manager?.check?.()).catch(() => undefined);
+      return;
+    }
     await this.rendition?.next();
   }
   async prev(): Promise<void> {
     this.navigationVersion += 1;
-    if (this.flow === "scrolled" && this.scrollSurface(-1)) return;
+    if (this.flow === "scrolled") {
+      this.scrollSurface(-1);
+      void Promise.resolve(this.rendition?.manager?.check?.()).catch(() => undefined);
+      return;
+    }
     await this.rendition?.prev();
   }
 
   private scrollSurface(direction: 1 | -1): boolean {
     const surface = this.host?.surface;
     if (!surface) return false;
+    const manager = this.rendition?.manager;
+    // Check the real outer continuous scroll container FIRST (.epub-container / manager.container).
+    // Checking iframe scrollingElement first can match a non-scrollable iframe with 2-3px rounding overflow.
+    const containers = [
+      manager?.container,
+      surface.querySelector<HTMLElement>(".epub-container"),
+      manager?.stage?.container,
+      surface
+    ].filter(Boolean) as HTMLElement[];
+    const seen = new Set<HTMLElement>();
+    for (const container of containers) {
+      if (seen.has(container)) continue;
+      seen.add(container);
+      if (container.scrollHeight <= container.clientHeight + 2) continue;
+      const before = container.scrollTop;
+      const distance = Math.max(80, container.clientHeight * 0.88) * direction;
+      const targetTop = Math.max(0, Math.min(container.scrollHeight - container.clientHeight, before + distance));
+      container.scrollTop = targetTop;
+      if (manager && container === manager.container) {
+        manager.scrollTop = container.scrollTop;
+      }
+      if (container.scrollTop !== before) {
+        return true;
+      }
+    }
     const frames = [...surface.querySelectorAll<HTMLIFrameElement>("iframe")];
     for (const frame of frames) {
       const document = frame.contentDocument;
       const scroller = document?.scrollingElement;
       if (!scroller || scroller.scrollHeight <= scroller.clientHeight + 2) continue;
       const before = scroller.scrollTop;
-      const distance = Math.max(80, scroller.clientHeight * .88) * direction;
+      const distance = Math.max(80, scroller.clientHeight * 0.88) * direction;
       scroller.scrollTop = Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, before + distance));
       if (scroller.scrollTop !== before) {
-        // The continuous manager listens to this same scroll container and
-        // reports a debounced location. Emitting a second synchronous
-        // location here races that report and makes the saved CFI/page appear
-        // to jump backwards or forwards during fast scrolling.
         return true;
       }
-    }
-    const containers = [surface, this.rendition?.manager?.container, this.rendition?.manager?.stage?.container].filter(Boolean) as HTMLElement[];
-    for (const container of containers) {
-      if (container.scrollHeight <= container.clientHeight + 2) continue;
-      const before = container.scrollTop;
-      const distance = Math.max(80, container.clientHeight * .88) * direction;
-      container.scrollTop = Math.max(0, Math.min(container.scrollHeight - container.clientHeight, before + distance));
-      if (container.scrollTop === before) continue;
-      return true;
     }
     return false;
   }
@@ -333,18 +353,23 @@ export class EpubEngine implements ReaderEngine {
           }
         }
       } else if (locator.href) {
-        const targetBase = rawPath.split("/").pop() || rawPath;
+        const decodeSafe = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
+        const normRaw = decodeSafe(rawPath);
+        const targetBase = normRaw.split("/").pop() || normRaw;
         const manager = this.rendition?.manager;
-        const container = manager?.container as HTMLElement | undefined;
+        const container = (manager?.container || this.host.surface.querySelector<HTMLElement>(".epub-container")) as HTMLElement | undefined;
         const views = manager?.views?.all?.() || [];
         const matchedView = views.find((view: any) => {
-          const vh = String(view?.section?.href || "");
-          return vh === rawPath || vh.endsWith(rawPath) || (vh.split("/").pop() || vh) === targetBase;
+          const vh = decodeSafe(String(view?.section?.href || ""));
+          return vh === normRaw || vh.endsWith(normRaw) || normRaw.endsWith(vh) || (vh.split("/").pop() || vh) === targetBase;
         });
-        const pos = matchedView?.position?.();
-        if (container && pos && Number.isFinite(pos.top)) {
-          container.scrollTop = Math.max(0, pos.top);
-          manager.scrollTop = container.scrollTop;
+        const el = matchedView?.element as HTMLElement | undefined;
+        if (container && el) {
+          const containerRect = container.getBoundingClientRect();
+          const elRect = el.getBoundingClientRect();
+          const targetTop = Math.max(0, container.scrollTop + elRect.top - containerRect.top);
+          container.scrollTop = targetTop;
+          if (manager) manager.scrollTop = container.scrollTop;
         }
       }
     }
@@ -817,7 +842,7 @@ export class EpubEngine implements ReaderEngine {
         notifyInteraction();
         if (["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Escape"].includes(event.key)) {
           event.preventDefault();
-          if (event.repeat) return;
+          if (event.repeat && this.flow !== "scrolled") return;
           this.host?.onKey?.(event.key);
         }
       });

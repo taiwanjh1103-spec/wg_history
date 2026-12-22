@@ -260,7 +260,7 @@
       }
       if (["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Escape"].includes(event.key)) {
         event.preventDefault();
-        if (event.repeat) return;
+        if (event.repeat && event.key !== "PageUp" && event.key !== "PageDown") return;
         const frame = document.getElementById("readerFrame");
         frame?.contentWindow?.postMessage({ type: "wg-key", key: event.key }, window.location.origin);
       }
