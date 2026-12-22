@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 21:48",
+  "updated_at": "2026-12-22 23:22",
   "books": [
     {
       "id": "1ae552621e",
@@ -10,10 +10,10 @@
         "上海"
       ],
       "format": "EPUB",
-      "size": "5.9 MB",
+      "size": "3.6 MB",
       "filename": "Guan Yu Shang Hai Wen Ge ----Du - Xie Chang Ming.epub",
       "description": "",
-      "cover_url": "./data/covers/1ae552621e.png",
+      "cover_url": "./data/covers/1ae552621e.jpg",
       "cover_thumb": "./data/covers/thumbs/1ae552621e.webp",
       "download_url": "books/Guan%20Yu%20Shang%20Hai%20Wen%20Ge%20----Du%20-%20Xie%20Chang%20Ming.epub",
       "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Guan%20Yu%20Shang%20Hai%20Wen%20Ge%20----Du%20-%20Xie%20Chang%20Ming.epub"
@@ -61,7 +61,7 @@
         "上海"
       ],
       "format": "EPUB",
-      "size": "6.2 MB",
+      "size": "4.5 MB",
       "filename": "Ge Ming Zao Fan Nian Dai _Shang - Li Xun.epub",
       "description": "",
       "cover_url": "./data/covers/386d4fc5b9.jpeg",
