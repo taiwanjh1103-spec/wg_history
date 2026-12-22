@@ -39,20 +39,20 @@ const validFonts = new Set<ReaderFont>(FONT_OPTIONS.map((item) => item.id));
 export function loadPreferences(): ReaderPreferences {
   const rawTheme = localStorage.getItem("archive-theme") as ReaderTheme | null;
   const rawFont = localStorage.getItem("archive-font-family") as ReaderFont | null;
-  const storedFontSize = Number(localStorage.getItem("archive-font-size") || 105);
+  const storedFontSize = Number(localStorage.getItem("archive-font-size") || 110);
   const storedSpread = localStorage.getItem("archive-spread");
   const storedFlow = localStorage.getItem("archive-flow");
-  const storedLineHeight = Number(localStorage.getItem("archive-line-height") || 1.9);
+  const storedLineHeight = Number(localStorage.getItem("archive-line-height") || 1.8);
   const storedImageFit = localStorage.getItem("archive-image-fit");
   const storedScrollZoom = Number(localStorage.getItem("archive-scroll-zoom") || 90);
   const storedDirection = localStorage.getItem("archive-direction");
   return {
     theme: rawTheme && validThemes.has(rawTheme) ? rawTheme : "paper",
     fontFamily: rawFont && validFonts.has(rawFont) ? rawFont : "system",
-    fontSize: Number.isFinite(storedFontSize) ? Math.max(50, Math.min(200, storedFontSize)) : 105,
-    spread: storedSpread === "double" ? "double" : "single",
+    fontSize: Number.isFinite(storedFontSize) ? Math.max(50, Math.min(200, storedFontSize)) : 110,
+    spread: storedSpread === "single" ? "single" : "double",
     flow: storedFlow === "paginated" ? "paginated" : "scrolled",
-    lineHeight: Number.isFinite(storedLineHeight) ? Math.max(1.35, Math.min(2.4, storedLineHeight)) : 1.9,
+    lineHeight: Number.isFinite(storedLineHeight) ? Math.max(1.35, Math.min(2.4, storedLineHeight)) : 1.8,
     imageFit: storedImageFit === "width" || storedImageFit === "original" ? storedImageFit : "contain",
     scrollZoom: Number.isFinite(storedScrollZoom) ? Math.max(30, Math.min(100, storedScrollZoom)) : 90,
     direction: storedDirection === "reverse" ? "reverse" : "forward"

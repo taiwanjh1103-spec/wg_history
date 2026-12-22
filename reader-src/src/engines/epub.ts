@@ -62,12 +62,12 @@ export class EpubEngine implements ReaderEngine {
   readonly format = "epub" as const;
   private view?: FoliateViewElement;
   private host?: ReaderHost;
-  private fontSize = 105;
+  private fontSize = 110;
   private theme: ReaderTheme = "paper";
   private fontFamily: ReaderFont = "system";
-  private spread: ReaderSpread = "single";
+  private spread: ReaderSpread = "double";
   private flow: ReaderFlow = "scrolled";
-  private lineHeight = 1.9;
+  private lineHeight = 1.8;
   private imageFit: ImageFit = "contain";
   private zoom = 90;
   private fixedLayout = false;
@@ -187,13 +187,13 @@ export class EpubEngine implements ReaderEngine {
     const cols = !isScrolled && this.spread === "double" && window.innerWidth > 760 ? "2" : "1";
     renderer.setAttribute("max-column-count", cols);
     if (isScrolled) {
-      const widthPx = Math.round(360 + (this.zoom / 100) * 840);
+      const widthPx = Math.round(400 + (this.zoom / 100) * 445);
       renderer.setAttribute("max-inline-size", `${widthPx}px`);
-      renderer.setAttribute("margin", window.innerWidth <= 760 ? "16" : "24");
+      renderer.setAttribute("margin", window.innerWidth <= 760 ? "16px" : "24px");
       renderer.setAttribute("gap", "4%");
     } else {
       renderer.setAttribute("max-inline-size", "760px");
-      renderer.setAttribute("margin", window.innerWidth <= 760 ? "18" : "36");
+      renderer.setAttribute("margin", window.innerWidth <= 760 ? "18px" : "36px");
       renderer.setAttribute("gap", window.innerWidth <= 760 ? "4%" : "6%");
     }
   }
