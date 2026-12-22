@@ -1,4 +1,4 @@
-import { loadFontsAsync } from "./core/fonts";
+import { ensureFontLoaded } from "./core/fonts";
 import { applyPreferences, loadPreferences, type ReaderPreferences } from "./core/preferences";
 import { navigate, readerPath, startRouter, type AppRoute } from "./core/router";
 import { recordFromUrl } from "./core/source";
@@ -17,7 +17,9 @@ export class ArchiveApp {
 
   start(): void {
     applyPreferences(this.preferences);
-    loadFontsAsync();
+    if (this.preferences.fontFamily !== "system") {
+      ensureFontLoaded(this.preferences.fontFamily);
+    }
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       void navigator.serviceWorker.getRegistrations().then((regs) => {
         for (const reg of regs) void reg.unregister();

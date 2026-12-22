@@ -1,3 +1,4 @@
+import { ensureFontLoaded } from "../core/fonts";
 import { FONT_OPTIONS, THEME_OPTIONS, getFontCss, savePreferences, type ReaderPreferences } from "../core/preferences";
 import { clearBookCache, getBookCacheLimit, getBookCacheSummary, setBookCacheLimit } from "../core/storage";
 import type { ImageFit, ReaderFlow, ReaderFont, ReaderSpread, ReaderTheme } from "../types";
@@ -28,6 +29,7 @@ export function renderSettings(root: HTMLElement, preferences: ReaderPreferences
   root.querySelectorAll<HTMLButtonElement>("[data-font-choice]").forEach((button) => {
     button.addEventListener("click", () => {
       preferences.fontFamily = button.dataset.fontChoice as ReaderFont;
+      ensureFontLoaded(preferences.fontFamily);
       savePreferences(preferences);
       const sample = root.querySelector<HTMLElement>("#font-sample");
       if (sample) sample.style.fontFamily = getFontCss(preferences.fontFamily);

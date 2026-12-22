@@ -1,6 +1,7 @@
 import { replaceReaderLocation } from "../core/router";
 import { sourceFromRecord } from "../core/source";
 import { saveBook, updateProgress } from "../core/storage";
+import { ensureFontLoaded } from "../core/fonts";
 import { FONT_OPTIONS, THEME_OPTIONS, savePreferences, type ReaderPreferences } from "../core/preferences";
 import type { BookFormat, BookMetadata, BookRecord, ImageFit, Locator, ReaderDirection, ReaderEngine, ReaderFlow, ReaderFont, ReaderHost, ReaderSpread, ReaderTheme } from "../types";
 import { FORMAT_LABELS } from "../types";
@@ -182,8 +183,16 @@ export class ReaderView {
   }
 
   private bindControls(): void {
-    const prev = (event?: Event) => { (event?.currentTarget as HTMLElement | null)?.blur?.(); void this.engine?.prev(); };
-    const next = (event?: Event) => { (event?.currentTarget as HTMLElement | null)?.blur?.(); void this.engine?.next(); };
+    const prev = (event?: Event) => {
+      (event?.currentTarget as HTMLElement | null)?.blur?.();
+      if (this.isChapterScrollNav()) this.jumpChapter(-1);
+      else void this.engine?.prev();
+    };
+    const next = (event?: Event) => {
+      (event?.currentTarget as HTMLElement | null)?.blur?.();
+      if (this.isChapterScrollNav()) this.jumpChapter(1);
+      else void this.engine?.next();
+    };
     this.root.querySelector("#page-zone-prev")?.addEventListener("click", prev);
     this.root.querySelector("#page-zone-next")?.addEventListener("click", next);
     this.root.querySelector("#chapter-button")?.addEventListener("click", () => this.toggleDrawer("chapter-panel"));
@@ -288,6 +297,7 @@ export class ReaderView {
 
   private setFontFamily(font: ReaderFont): void {
     this.preferences.fontFamily = font;
+    ensureFontLoaded(font);
     savePreferences(this.preferences);
     this.engine?.setFontFamily?.(font);
     this.root.querySelectorAll<HTMLElement>("[data-reader-font]").forEach((node) => node.classList.toggle("active", node.dataset.readerFont === font));
@@ -329,6 +339,79 @@ export class ReaderView {
     // inherit the global EPUB/comic scroll preference and hide its page zones.
     this.root.querySelector("#flow-paginated-hint")?.classList.toggle("hidden", flow !== "paginated");
     this.root.querySelector(".reader-shell")?.classList.toggle("flow-scrolled", flow === "scrolled");
+    this.updateNavButtons(this.latestLocator);
+  }
+
+  private isChapterScrollNav(): boolean {
+    return this.preferences.flow === "scrolled" && Boolean(this.metadata?.chapters?.length);
+  }
+
+  private normalizeChapterHref(href?: string): string {
+    if (!href) return "";
+    const base = href.split("#")[0];
+    try { return decodeURIComponent(base); } catch { return base; }
+  }
+
+  private getCurrentChapterIndex(): number {
+    const chapters = this.metadata?.chapters;
+    if (!chapters?.length) return -1;
+    const current = this.normalizeChapterHref(this.latestLocator?.href);
+    if (!current) return -1;
+    const exact = chapters.findIndex((c) => this.normalizeChapterHref(c.href) === current);
+    if (exact >= 0) return exact;
+    return chapters.findIndex((c) => {
+      const ch = this.normalizeChapterHref(c.href);
+      return Boolean(ch) && (current.endsWith(ch) || ch.endsWith(current));
+    });
+  }
+
+  private jumpChapter(delta: -1 | 1): void {
+    const chapters = this.metadata?.chapters;
+    if (!chapters?.length) return;
+    const currentIndex = this.getCurrentChapterIndex();
+    const targetIndex = currentIndex < 0
+      ? (delta > 0 ? 0 : 0)
+      : Math.max(0, Math.min(chapters.length - 1, currentIndex + delta));
+    if (currentIndex >= 0 && targetIndex === currentIndex) return;
+    this.navigateTo({ kind: this.book.format, href: chapters[targetIndex].href });
+  }
+
+  private updateNavButtons(locator?: Locator): void {
+    const prevButtons = this.root.querySelectorAll<HTMLButtonElement>("#page-zone-prev");
+    const nextButtons = this.root.querySelectorAll<HTMLButtonElement>("#page-zone-next");
+    if (this.isChapterScrollNav()) {
+      const chapters = this.metadata!.chapters!;
+      const idx = this.getCurrentChapterIndex();
+      prevButtons.forEach((button) => {
+        button.textContent = "‹ 上章";
+        button.title = "上一章开头";
+        button.setAttribute("aria-label", "上一章开头");
+        button.classList.add("is-chapter-nav");
+        button.disabled = idx === 0;
+      });
+      nextButtons.forEach((button) => {
+        button.textContent = "下章 ›";
+        button.title = "下一章开头";
+        button.setAttribute("aria-label", "下一章开头");
+        button.classList.add("is-chapter-nav");
+        button.disabled = idx >= chapters.length - 1;
+      });
+      return;
+    }
+    prevButtons.forEach((button) => {
+      button.textContent = "‹";
+      button.title = "上一页";
+      button.setAttribute("aria-label", "上一页");
+      button.classList.remove("is-chapter-nav");
+      button.disabled = Boolean(locator?.atStart);
+    });
+    nextButtons.forEach((button) => {
+      button.textContent = "›";
+      button.title = "下一页";
+      button.setAttribute("aria-label", "下一页");
+      button.classList.remove("is-chapter-nav");
+      button.disabled = Boolean(locator?.atEnd);
+    });
   }
 
   private setLineHeight(lineHeight: number): void {
@@ -369,6 +452,7 @@ export class ReaderView {
       button.addEventListener("click", () => { this.navigateTo({ kind: "epub", href: chapter.href }); this.closeDrawers(); });
       list.append(button);
     });
+    this.updateNavButtons(this.latestLocator);
   }
 
   private navigateTo(locator: Locator): void {
@@ -391,8 +475,7 @@ export class ReaderView {
     const percent = this.root.querySelector("#reader-percent");
     if (counter) counter.textContent = locatorLabel(locator, this.metadata, this.preferences.flow);
     if (percent) percent.textContent = hasProgress ? `${Math.round(progress * 100)}%` : "计算中";
-    this.root.querySelectorAll<HTMLButtonElement>("#page-zone-prev").forEach((button) => { button.disabled = Boolean(locator.atStart); });
-    this.root.querySelectorAll<HTMLButtonElement>("#page-zone-next").forEach((button) => { button.disabled = Boolean(locator.atEnd); });
+    this.updateNavButtons(locator);
     if (locator.href) {
       const currentHref = locator.href.split("#")[0];
       this.root.querySelectorAll<HTMLElement>("[data-chapter-href]").forEach((item) => item.classList.toggle("active", currentHref.endsWith(item.dataset.chapterHref || "\u0000") || (item.dataset.chapterHref || "").endsWith(currentHref)));

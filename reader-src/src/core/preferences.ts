@@ -23,10 +23,10 @@ export const THEME_OPTIONS: Array<{ id: ReaderTheme; label: string; hint: string
 ];
 
 export const FONT_OPTIONS: Array<{ id: ReaderFont; label: string; css: string }> = [
-  { id: "serif", label: "思源宋体", css: '"Noto Serif SC", "Songti SC", "STSong", Georgia, serif' },
-  { id: "kai", label: "霞鹜文楷", css: '"LXGW WenKai", "Kaiti SC", "STKaiti", serif' },
-  { id: "sans", label: "思源黑体", css: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif' },
-  { id: "system", label: "系统默认", css: '"Songti SC", "STSong", "PingFang SC", Georgia, serif' }
+  { id: "system", label: "系统宋体", css: '"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "PMingLiU", Georgia, serif' },
+  { id: "serif", label: "思源宋体", css: '"Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif' },
+  { id: "kai", label: "霞鹜文楷", css: '"LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif' },
+  { id: "sans", label: "思源黑体", css: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif' }
 ];
 
 export function getFontCss(font: ReaderFont): string {
@@ -48,7 +48,7 @@ export function loadPreferences(): ReaderPreferences {
   const storedDirection = localStorage.getItem("archive-direction");
   return {
     theme: rawTheme && validThemes.has(rawTheme) ? rawTheme : "paper",
-    fontFamily: rawFont && validFonts.has(rawFont) ? rawFont : "serif",
+    fontFamily: rawFont && validFonts.has(rawFont) ? rawFont : "system",
     fontSize: Number.isFinite(storedFontSize) ? Math.max(50, Math.min(200, storedFontSize)) : 105,
     spread: storedSpread === "double" ? "double" : "single",
     flow: storedFlow === "paginated" ? "paginated" : "scrolled",

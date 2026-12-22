@@ -11,8 +11,8 @@
   --accent-ink: #ffffff;
   --reader-bg: #fdf6ec;
   --reader-ink: #2e2925;
-  --reader-font: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
-  font-family: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", Georgia, serif;
+  --reader-font: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "PMingLiU", Georgia, serif;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", "PMingLiU", Georgia, serif;
   background: var(--bg);
   color: var(--ink);
 }
@@ -457,6 +457,14 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
   line-height: 1 !important;
   cursor: pointer !important;
 }
+.reader-shell .reader-bar-nav.is-chapter-nav {
+  width: auto !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  border: 1px solid #dfd8cc !important;
+}
 .reader-shell .reader-bar-nav:disabled {
   opacity: 0.25 !important;
   cursor: default !important;
@@ -544,6 +552,11 @@ kbd { display: inline-grid; min-width: 28px; height: 27px; margin-right: 4px; pl
     width: 34px !important;
     height: 28px !important;
     font-size: 19px !important;
+  }
+  .reader-shell .reader-bar-nav.is-chapter-nav {
+    width: auto !important;
+    padding: 0 6px !important;
+    font-size: 11px !important;
   }
   .reader-shell .reader-bar-page {
     height: 24px !important;

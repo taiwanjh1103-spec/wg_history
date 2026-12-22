@@ -321,14 +321,30 @@ export class EpubEngine implements ReaderEngine {
         throw error;
       }
     }
-    if (fragment && this.flow === "scrolled" && this.host?.surface) {
-      let decodedId = fragment;
-      try { decodedId = decodeURIComponent(fragment); } catch { /* ignore */ }
-      for (const frame of Array.from(this.host.surface.querySelectorAll<HTMLIFrameElement>("iframe"))) {
-        const el = frame.contentDocument?.getElementById(decodedId);
-        if (el) {
-          el.scrollIntoView({ behavior: "auto", block: "start" });
-          break;
+    if (this.flow === "scrolled" && this.host?.surface) {
+      if (fragment) {
+        let decodedId = fragment;
+        try { decodedId = decodeURIComponent(fragment); } catch { /* ignore */ }
+        for (const frame of Array.from(this.host.surface.querySelectorAll<HTMLIFrameElement>("iframe"))) {
+          const el = frame.contentDocument?.getElementById(decodedId);
+          if (el) {
+            el.scrollIntoView({ behavior: "auto", block: "start" });
+            break;
+          }
+        }
+      } else if (locator.href) {
+        const targetBase = rawPath.split("/").pop() || rawPath;
+        const manager = this.rendition?.manager;
+        const container = manager?.container as HTMLElement | undefined;
+        const views = manager?.views?.all?.() || [];
+        const matchedView = views.find((view: any) => {
+          const vh = String(view?.section?.href || "");
+          return vh === rawPath || vh.endsWith(rawPath) || (vh.split("/").pop() || vh) === targetBase;
+        });
+        const pos = matchedView?.position?.();
+        if (container && pos && Number.isFinite(pos.top)) {
+          container.scrollTop = Math.max(0, pos.top);
+          manager.scrollTop = container.scrollTop;
         }
       }
     }
