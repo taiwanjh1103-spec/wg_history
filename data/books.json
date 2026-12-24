@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 23:02",
+  "updated_at": "2026-12-24 23:11",
   "books": [
     {
       "id": "1ae552621e",
@@ -56,8 +56,10 @@
       "id": "a2da009565",
       "title": "范正美回忆录——秋梦追思",
       "author": "范正美",
-      "region": "",
-      "regions": [],
+      "region": "黑龙江",
+      "regions": [
+        "黑龙江"
+      ],
       "format": "EPUB",
       "size": "1.6 MB",
       "filename": "Fan Zheng Mei Hui Yi Lu ----Qiu - Fan Zheng Mei.epub",
