@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 17:53",
+  "updated_at": "2026-12-24 23:02",
   "books": [
     {
       "id": "1ae552621e",
@@ -51,6 +51,21 @@
       "cover_thumb": "./data/covers/thumbs/4581502ed5.webp",
       "download_url": "books/Hui%20Gu%20Yu%20Zhan%20Wang%20----Yi%20Ke%20_%20-%20Dong%20Xue%20Cheng.epub",
       "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Hui%20Gu%20Yu%20Zhan%20Wang%20----Yi%20Ke%20_%20-%20Dong%20Xue%20Cheng.epub"
+    },
+    {
+      "id": "a2da009565",
+      "title": "范正美回忆录——秋梦追思",
+      "author": "范正美",
+      "region": "",
+      "regions": [],
+      "format": "EPUB",
+      "size": "1.6 MB",
+      "filename": "Fan Zheng Mei Hui Yi Lu ----Qiu - Fan Zheng Mei.epub",
+      "description": "",
+      "cover_url": "./data/covers/a2da009565.jpeg",
+      "cover_thumb": "./data/covers/thumbs/a2da009565.webp",
+      "download_url": "books/Fan%20Zheng%20Mei%20Hui%20Yi%20Lu%20----Qiu%20-%20Fan%20Zheng%20Mei.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Fan%20Zheng%20Mei%20Hui%20Yi%20Lu%20----Qiu%20-%20Fan%20Zheng%20Mei.epub"
     },
     {
       "id": "386d4fc5b9",
