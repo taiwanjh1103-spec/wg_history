@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26 23:18",
+  "updated_at": "2026-12-26 23:20",
   "books": [
     {
       "id": "1ae552621e",
@@ -56,9 +56,9 @@
       "id": "90d4c1ca82",
       "title": "张春桥:1949及其后",
       "author": "郑重",
-      "region": "上海 中央",
+      "region": "上海",
       "regions": [
-        "上海 中央"
+        "上海"
       ],
       "format": "EPUB",
       "size": "4.7 MB",
