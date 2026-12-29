@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 02:29",
+  "updated_at": "2026-12-30 02:32",
   "books": [
     {
       "id": "1ae552621e",
@@ -91,8 +91,11 @@
       "id": "ce687e4ab0",
       "title": "重庆反到底：吴如辉文革回忆录",
       "author": "吴如辉",
-      "region": "",
-      "regions": [],
+      "region": "重庆、四川",
+      "regions": [
+        "重庆",
+        "四川"
+      ],
       "format": "EPUB",
       "size": "2.6 MB",
       "filename": "Zhong Qing Fan Dao Di _Wu Ru Hu - Wu Ru Hui.epub",
