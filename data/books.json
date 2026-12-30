@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 22:44",
+  "updated_at": "2026-12-30 22:50",
   "books": [
     {
       "id": "7f1398c775",
@@ -8,9 +8,9 @@
       "region": "",
       "regions": [],
       "format": "EPUB",
-      "size": "19.8 MB",
+      "size": "444.1 KB",
       "filename": "Shang Hai Gong Ren Zhe Xue Lun - Shang Hai Chu Ban Xi Tong Chu B.epub",
-      "description": "",
+      "description": "向同志们介绍一组工人学哲学的文章。这是上海、北京的工人们写的。他们认真地学习毛主席的哲学思想，用于解决当前的实际问题。唯物辩证法在他们手里变成了尖锐的武器。他们运用这个武器，批判资产阶级，批判修正主义，批判阻碍人们革命和前进的各种形而上学的错误思想，分析和解决三大革命运动中遇到的矛盾，教育自己，团结同志，打击敌人，生气勃勃地推动了无产阶级文化大革命的前进，推动了生产和科学技术的前进，推动人们改造自己的世界观。",
       "cover_url": "./data/covers/7f1398c775.jpg",
       "cover_thumb": "./data/covers/thumbs/7f1398c775.webp",
       "download_url": "books/Shang%20Hai%20Gong%20Ren%20Zhe%20Xue%20Lun%20-%20Shang%20Hai%20Chu%20Ban%20Xi%20Tong%20Chu%20B.epub",
