@@ -1,12 +1,15 @@
 {
-  "updated_at": "2026-12-30 22:50",
+  "updated_at": "2026-12-30 23:03",
   "books": [
     {
       "id": "7f1398c775",
       "title": "上海工人哲学论文选（第一集）",
       "author": "上海出版系统出版革命组编",
-      "region": "",
-      "regions": [],
+      "region": "上海、北京",
+      "regions": [
+        "上海",
+        "北京"
+      ],
       "format": "EPUB",
       "size": "444.1 KB",
       "filename": "Shang Hai Gong Ren Zhe Xue Lun - Shang Hai Chu Ban Xi Tong Chu B.epub",
