@@ -1,23 +1,35 @@
 {
-  "updated_at": "2026-12-31 17:27",
+  "updated_at": "2026-12-31 17:48",
   "books": [
     {
-      "id": "7f1398c775",
+      "id": "5e883a830d",
       "title": "上海工人哲学论文选（第一集）",
       "author": "上海出版系统出版革命组编",
-      "region": "上海、北京",
-      "regions": [
-        "上海",
-        "北京"
-      ],
+      "region": "",
+      "regions": [],
       "format": "EPUB",
-      "size": "440.8 KB",
-      "filename": "Shang Hai Gong Ren Zhe Xue Lun - Shang Hai Chu Ban Xi Tong Chu B.epub",
+      "size": "441.1 KB",
+      "filename": "Shang Hai Gong Ren Zhe Xue Lun 1 - Shang Hai Chu Ban Xi Tong Chu B.epub",
       "description": "向同志们介绍一组工人学哲学的文章。这是上海、北京的工人们写的。他们认真地学习毛主席的哲学思想，用于解决当前的实际问题。唯物辩证法在他们手里变成了尖锐的武器。他们运用这个武器，批判资产阶级，批判修正主义，批判阻碍人们革命和前进的各种形而上学的错误思想，分析和解决三大革命运动中遇到的矛盾，教育自己，团结同志，打击敌人，生气勃勃地推动了无产阶级文化大革命的前进，推动了生产和科学技术的前进，推动人们改造自己的世界观。",
-      "cover_url": "./data/covers/7f1398c775.jpg",
-      "cover_thumb": "./data/covers/thumbs/7f1398c775.webp",
-      "download_url": "books/Shang%20Hai%20Gong%20Ren%20Zhe%20Xue%20Lun%20-%20Shang%20Hai%20Chu%20Ban%20Xi%20Tong%20Chu%20B.epub",
-      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Shang%20Hai%20Gong%20Ren%20Zhe%20Xue%20Lun%20-%20Shang%20Hai%20Chu%20Ban%20Xi%20Tong%20Chu%20B.epub"
+      "cover_url": "./data/covers/5e883a830d.jpg",
+      "cover_thumb": "./data/covers/thumbs/5e883a830d.webp",
+      "download_url": "books/Shang%20Hai%20Gong%20Ren%20Zhe%20Xue%20Lun%201%20-%20Shang%20Hai%20Chu%20Ban%20Xi%20Tong%20Chu%20B.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Shang%20Hai%20Gong%20Ren%20Zhe%20Xue%20Lun%201%20-%20Shang%20Hai%20Chu%20Ban%20Xi%20Tong%20Chu%20B.epub"
+    },
+    {
+      "id": "3c01617402",
+      "title": "上海工人哲学论文选（第二集）",
+      "author": "上海出版系统出版革命组编",
+      "region": "",
+      "regions": [],
+      "format": "EPUB",
+      "size": "724.6 KB",
+      "filename": "Shang Hai Gong Ren Zhe Xue Lun 2 - Shang Hai Chu Ban Xi Tong Chu B.epub",
+      "description": "本书编选了上海工人学哲学的文章二十篇，其中部分在上海报纸上发表过，收入本集时，根据工农兵的意见，同作者一起作了一些修改。",
+      "cover_url": "./data/covers/3c01617402.jpg",
+      "cover_thumb": "./data/covers/thumbs/3c01617402.webp",
+      "download_url": "books/Shang%20Hai%20Gong%20Ren%20Zhe%20Xue%20Lun%202%20-%20Shang%20Hai%20Chu%20Ban%20Xi%20Tong%20Chu%20B.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Shang%20Hai%20Gong%20Ren%20Zhe%20Xue%20Lun%202%20-%20Shang%20Hai%20Chu%20Ban%20Xi%20Tong%20Chu%20B.epub"
     },
     {
       "id": "1ae552621e",
