@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 18:09",
+  "updated_at": "2027-01-02 01:51",
   "books": [
     {
       "id": "5e883a830d",
@@ -104,6 +104,21 @@
       "cover_thumb": "./data/covers/thumbs/90d4c1ca82.webp",
       "download_url": "books/Zhang%20Chun%20Qiao%20_1949Ji%20Qi%20Hou%20-%20Zheng%20Zhong.epub",
       "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Zhang%20Chun%20Qiao%20_1949Ji%20Qi%20Hou%20-%20Zheng%20Zhong.epub"
+    },
+    {
+      "id": "8c0fb9caf7",
+      "title": "毛主席哲学思想指引着我们前进：上海哲学论文选",
+      "author": "上海人民出版社",
+      "region": "",
+      "regions": [],
+      "format": "EPUB",
+      "size": "684.9 KB",
+      "filename": "Mao Zhu Xi Zhe Xue Si Xiang Zhi - Shang Hai Ren Min Chu Ban She.epub",
+      "description": "毛主席早已指出：“让哲学从哲学家的课堂上和书本里解放出来，变为群众手里的尖锐武器。”在文化大革命中，中国工人阶级打倒修正主义，将权力牢牢夺回自己手中，并在这一过程中掌握并发展了哲学这一锐利武器。本书收录代序1篇及正文37篇，内容涵盖工业、农业、畜牧、渔业、气象、数学、害虫防治、医疗等各个领域，记录了上海劳动人民在阶级斗争、生产斗争和科学实验的实践中学习、领会哲学。",
+      "cover_url": "./data/covers/8c0fb9caf7.jpg",
+      "cover_thumb": "./data/covers/thumbs/8c0fb9caf7.webp",
+      "download_url": "books/Mao%20Zhu%20Xi%20Zhe%20Xue%20Si%20Xiang%20Zhi%20-%20Shang%20Hai%20Ren%20Min%20Chu%20Ban%20She.epub",
+      "file_url": "https://taiwanjh1103-spec.github.io/wg_history/books/Mao%20Zhu%20Xi%20Zhe%20Xue%20Si%20Xiang%20Zhi%20-%20Shang%20Hai%20Ren%20Min%20Chu%20Ban%20She.epub"
     },
     {
       "id": "a2da009565",
