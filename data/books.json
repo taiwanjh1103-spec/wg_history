@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02 01:56",
+  "updated_at": "2027-01-02 01:58",
   "books": [
     {
       "id": "5e883a830d",
@@ -109,8 +109,10 @@
       "id": "8c0fb9caf7",
       "title": "毛主席哲学思想指引着我们前进：上海哲学论文选",
       "author": "上海人民出版社",
-      "region": "",
-      "regions": [],
+      "region": "上海",
+      "regions": [
+        "上海"
+      ],
       "format": "EPUB",
       "size": "684.9 KB",
       "filename": "Mao Zhu Xi Zhe Xue Si Xiang Zhi - Shang Hai Ren Min Chu Ban She.epub",
